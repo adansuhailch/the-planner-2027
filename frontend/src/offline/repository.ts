@@ -1,6 +1,6 @@
 import { v4 as uuid, v5 as uuidFrom } from 'uuid';
 import { plannerDate } from '../lib/time/dates';
-import { scheduleOn } from '../lib/time/goalState';
+import { dayState, periodState, scheduleOn } from '../lib/time/goalState';
 import type { Cadence, GoalHistory, PlannerDate, TimeSettings } from '../lib/time/types';
 import type { Goal, GoalLog, Meta, PlannerDb, TrackingMode } from './db';
 
@@ -19,6 +19,8 @@ export type NewGoal = {
 export type LogChange =
   | { type: 'done'; done: boolean }
   | { type: 'skip' }
+  | { type: 'unskip' }
+  | { type: 'undoAdd' }
   | { type: 'add'; value: number }
   | { type: 'tick'; templateItemId: string; done: boolean };
 
@@ -182,6 +184,13 @@ export function createRepository(db: PlannerDb) {
       } else if (change.type === 'skip') {
         log.skippedAt = time;
         log.markedDoneAt = null;
+      } else if (change.type === 'unskip') {
+        log.skippedAt = null;
+      } else if (change.type === 'undoAdd') {
+        // The entry is kept and marked as deleted, so history is not lost.
+        const rows = await db.entries.where({ goalLogId: id }).sortBy('recordedAt');
+        const last = rows.filter((e) => !e.deletedAt).at(-1);
+        if (last) await db.entries.update(last.id, { deletedAt: time, updatedAt: time });
       } else if (change.type === 'add') {
         await db.entries.add({
           ...meta(now),
@@ -239,5 +248,39 @@ export function createRepository(db: PlannerDb) {
     };
   }
 
-  return { createGoal, listGoals, recordLog, loadHistory };
+  /** What the Today screen shows: every goal that is due or counting on `date`. */
+  async function loadDay(date: PlannerDate, settings: TimeSettings) {
+    const rows = [];
+    for (const goal of await listGoals()) {
+      const history = await loadHistory(goal.id);
+      const state = dayState(history, date, date, settings);
+      if (['outOfRange', 'paused', 'rest', 'notScheduled'].includes(state)) continue;
+      const schedule = scheduleOn(
+        { schedules: await db.schedules.where({ goalId: goal.id }).toArray() },
+        date,
+      );
+      const logId = uuidFrom(`${goal.id}:${date}`, LOG_NAMESPACE);
+      const entries = await db.entries.where({ goalLogId: logId }).toArray();
+      const ticked = await db.logItems.where({ goalLogId: logId }).toArray();
+      const templates = await db.checklistTemplates.where({ goalId: goal.id }).sortBy('sortOrder');
+      rows.push({
+        goal,
+        state,
+        period: periodState(history, date, date, settings),
+        target: schedule?.target ?? null,
+        unit: schedule?.unit ?? null,
+        total: entries.reduce((sum, e) => sum + (e.deletedAt ? 0 : e.value), 0),
+        items: templates
+          .filter((t) => t.effectiveFrom <= date && (!t.effectiveTo || date <= t.effectiveTo))
+          .map((t) => ({
+            id: t.id,
+            label: t.label,
+            done: ticked.some((i) => i.templateItemId === t.id && i.completedAt !== null),
+          })),
+      });
+    }
+    return rows;
+  }
+
+  return { createGoal, listGoals, recordLog, loadHistory, loadDay };
 }

@@ -74,7 +74,7 @@ export function periodState(
   const required = Math.min(cadence.times, eligible);
   const status =
     required === 0 ? 'neutral' : done >= required ? 'success' : end >= today ? 'pending' : 'missed';
-  return { start, end, done, required, status } as const;
+  return { type: cadence.type, start, end, done, required, status } as const;
 }
 
 /** Schedule edits start tomorrow, or next week or month for period goals. */

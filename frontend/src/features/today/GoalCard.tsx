@@ -1,0 +1,76 @@
+import type { FormEvent } from 'react';
+import { messages } from '../../app/messages';
+import type { LogChange, createRepository } from '../../offline/repository';
+import styles from './TodayScreen.module.css';
+
+export type DayRow = Awaited<ReturnType<ReturnType<typeof createRepository>['loadDay']>>[number];
+
+const text = messages.today;
+
+type Props = { row: DayRow; onChange: (change: LogChange) => void };
+
+export function GoalCard({ row, onChange }: Props) {
+  const { goal, state, period, target, unit, total, items } = row;
+  // Durations are stored in seconds and shown in minutes.
+  const scale = goal.trackingMode === 'duration' ? 60 : 1;
+  const counted = goal.trackingMode === 'quantity' || goal.trackingMode === 'duration';
+  const status = state === 'completed' ? text.states.completed : text.states[state as 'pending'];
+
+  function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const value = Number(new FormData(form).get('amount'));
+    if (value > 0) onChange({ type: 'add', value: value * scale });
+    form.reset();
+  }
+
+  return (
+    <li className={styles.card}>
+      <div className={styles.row}>
+        <h2>{goal.title}</h2>
+        <strong className={state === 'completed' ? styles.badge : undefined}>{status}</strong>
+      </div>
+      {period && (
+        <p>{(period.type === 'monthly' ? text.month : text.week)(period.done, period.required)}</p>
+      )}
+      {counted && target !== null && (
+        <>
+          <p>{text.progress(total / scale, target / scale, unit ?? '')}</p>
+          <form className={styles.row} onSubmit={add}>
+            <input name="amount" type="number" min="0" step="any" aria-label={text.amount} />
+            <button type="submit">{text.add}</button>
+            {total > 0 && (
+              <button type="button" onClick={() => onChange({ type: 'undoAdd' })}>
+                {text.undoAdd}
+              </button>
+            )}
+          </form>
+        </>
+      )}
+      {items.map((item) => (
+        <label key={item.id} className={styles.row}>
+          <input
+            type="checkbox"
+            checked={item.done}
+            onChange={(e) =>
+              onChange({ type: 'tick', templateItemId: item.id, done: e.target.checked })
+            }
+          />
+          {item.label}
+        </label>
+      ))}
+      <div className={styles.row}>
+        {goal.trackingMode === 'completion' && (
+          <button onClick={() => onChange({ type: 'done', done: state !== 'completed' })}>
+            {state === 'completed' ? text.undoDone : text.done}
+          </button>
+        )}
+        {state !== 'completed' && (
+          <button onClick={() => onChange({ type: state === 'skipped' ? 'unskip' : 'skip' })}>
+            {state === 'skipped' ? text.unskip : text.skip}
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}

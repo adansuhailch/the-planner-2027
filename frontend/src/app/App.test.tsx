@@ -14,6 +14,7 @@ describe('App shell', () => {
     );
     expect(html).toContain(`>${title}</h1>`);
     if (path === '/goals') expect(html).toContain(messages.goalForm.submit);
+    else if (path === '/') expect(html).toContain(messages.today.loading);
     else expect(html).toContain(messages.notAvailable);
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });

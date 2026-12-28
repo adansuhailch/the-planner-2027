@@ -61,6 +61,19 @@ describe('repository', () => {
     expect((await tick(b!.id)).log.status).toBe('completed');
   });
 
+  it('shows the day, and can undo an amount and a skip', async () => {
+    const { repo } = open();
+    const goal = await repo.createGoal(reading, settings, now);
+    const change = (type: 'skip' | 'unskip' | 'undoAdd') =>
+      repo.recordLog(goal.id, today, { type }, settings, now);
+    await repo.recordLog(goal.id, today, { type: 'add', value: 16 }, settings, now);
+    expect((await change('undoAdd')).total).toBe(0);
+    await change('skip');
+    expect((await repo.loadDay(today, settings))[0]).toMatchObject({ state: 'skipped', total: 0 });
+    await change('unskip');
+    expect((await repo.loadDay(today, settings))[0]?.state).toBe('pending');
+  });
+
   it('rejects bad input and future dates without saving anything', async () => {
     const { db, repo } = open();
     await expect(repo.createGoal({ ...reading, title: ' ' }, settings, now)).rejects.toThrow();
