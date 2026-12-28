@@ -1,11 +1,36 @@
+import { NavLink, Route, Routes } from 'react-router';
+import { PageShell } from '../components/PageShell';
 import { messages } from './messages';
+import { pages } from './pages';
+import styles from './App.module.css';
 
+/** The router itself is added in main.tsx, so tests can supply their own. */
 export function App() {
   return (
-    <main>
-      <h1>{messages.appName}</h1>
-      <p>{messages.slogan}</p>
-      <p>{messages.setupNotice}</p>
-    </main>
+    <div className={styles.layout}>
+      <a className={styles.skip} href="#content">
+        {messages.skipLink}
+      </a>
+      <nav className={styles.nav} aria-label={messages.navLabel}>
+        {pages.map(({ path, title, icon: Icon }) => (
+          <NavLink key={path} to={path} end={path === '/'} className={styles.link}>
+            <Icon aria-hidden="true" />
+            {title}
+          </NavLink>
+        ))}
+      </nav>
+      <main id="content" className={styles.main} tabIndex={-1}>
+        <Routes>
+          {pages.map(({ path, title, description }) => (
+            <Route
+              key={path}
+              path={path}
+              element={<PageShell title={title} description={description} />}
+            />
+          ))}
+          <Route path="*" element={<PageShell {...messages.pages.today} />} />
+        </Routes>
+      </main>
+    </div>
   );
 }

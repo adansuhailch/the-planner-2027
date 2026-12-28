@@ -87,7 +87,7 @@ Checks: `npm run lint`, `npm run format:check`, `npm test`, `npm run build`.
 - [x] Claude implementation workflow drafted
 - [ ] User reviews and approves Phase 0
 - [x] Create the GitHub repository
-- [ ] Start Phase 1: design system and responsive UI shell
+- [ ] Phase 1: design system and responsive UI shell (built, awaiting user review)
 
 ## Documents
 

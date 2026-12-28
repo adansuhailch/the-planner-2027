@@ -1,10 +1,19 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
 import { messages } from './messages';
+import { pages } from './pages';
 
-describe('App', () => {
-  it('shows the product name as the main heading', () => {
-    expect(renderToStaticMarkup(<App />)).toContain(`<h1>${messages.appName}</h1>`);
+describe('App shell', () => {
+  it.each(pages)('shows $title and marks it as current', ({ path, title }) => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(html).toContain(`>${title}</h1>`);
+    expect(html).toContain(messages.notAvailable);
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });
 });

@@ -44,11 +44,11 @@ If a check fails, the date or scope moves; the check stays. Decorative motion is
 
 ## Phase 1 acceptance checklist
 
-- [ ] A visual direction is chosen from 2–3 original options.
-- [ ] Design tokens and typography are documented.
+- [x] A visual direction is chosen from 2–3 original options.
+- [x] Design tokens and typography are documented.
 - [ ] Light and dark themes pass contrast checks.
-- [ ] Interface text is kept outside components.
-- [ ] Lint, type-check, tests, and build pass.
+- [x] Interface text is kept outside components.
+- [x] Lint, type-check, tests, and build pass.
 - [ ] Mobile navigation and dashboard shell work.
 - [ ] Tablet and desktop layouts are responsive.
 - [ ] Keyboard focus and contrast are usable.

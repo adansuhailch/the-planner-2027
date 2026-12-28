@@ -1,0 +1,27 @@
+.hero,
+.card {
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-4);
+}
+
+.hero {
+  background: var(--color-hero);
+  color: var(--color-on-hero);
+  rotate: -1deg;
+}
+
+.title {
+  font-size: var(--text-xl);
+}
+
+.card {
+  margin-top: var(--space-4);
+  background: var(--color-surface);
+  border-left-style: dashed;
+}
+
+.card p {
+  margin-bottom: 0;
+}
