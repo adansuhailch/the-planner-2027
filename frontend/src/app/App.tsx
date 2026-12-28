@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router';
 import { PageShell } from '../components/PageShell';
+import { GoalsScreen } from '../features/goals/GoalsScreen';
 import { messages } from './messages';
 import { pages } from './pages';
 import styles from './App.module.css';
@@ -25,7 +26,11 @@ export function App() {
             <Route
               key={path}
               path={path}
-              element={<PageShell title={title} description={description} />}
+              element={
+                <PageShell title={title} description={description}>
+                  {path === '/goals' ? <GoalsScreen /> : undefined}
+                </PageShell>
+              }
             />
           ))}
           <Route path="*" element={<PageShell {...messages.pages.today} />} />

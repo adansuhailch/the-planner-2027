@@ -11,4 +11,6 @@ New packages: `dexie` (approved storage library), `uuid` (record IDs that also w
 
 ## Not built yet (step 3)
 
-Editing, archiving and deleting goals, categories, pauses, rest days, saving time settings, and all screens.
+Editing, archiving and deleting goals, categories, pauses, rest days, saving time settings, and logging progress on screen.
+
+The Goals screen can create and list goals. It uses the device's timezone, a midnight day start and Monday weeks until settings are built.

@@ -13,7 +13,8 @@ describe('App shell', () => {
       </MemoryRouter>,
     );
     expect(html).toContain(`>${title}</h1>`);
-    expect(html).toContain(messages.notAvailable);
+    if (path === '/goals') expect(html).toContain(messages.goalForm.submit);
+    else expect(html).toContain(messages.notAvailable);
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });
 });
