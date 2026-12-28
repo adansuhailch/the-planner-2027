@@ -1,6 +1,7 @@
 /** All interface text lives here, so more languages can be added later. */
 export const messages = {
   appName: 'The Planner 2027',
+  offline: 'You are offline. Changes are still saved on this device.',
   skipLink: 'Skip to content',
   navLabel: 'Main',
   notAvailable: 'Not available yet',

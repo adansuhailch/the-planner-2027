@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from 'react-router';
+import { OfflineNotice } from '../components/OfflineNotice';
 import { PageShell } from '../components/PageShell';
 import { GoalsScreen } from '../features/goals/GoalsScreen';
 import { BackupPanel } from '../features/more/BackupPanel';
@@ -23,6 +24,7 @@ export function App() {
         ))}
       </nav>
       <main id="content" className={styles.main} tabIndex={-1}>
+        <OfflineNotice />
         <Routes>
           {pages.map(({ path, title, description }) => (
             <Route
