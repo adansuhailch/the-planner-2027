@@ -1,5 +1,5 @@
 import { addDays, periodOf, plannerDate, weekdayOf } from './dates';
-import type { Break, GoalHistory, PlannerDate, TimeSettings } from './types';
+import type { Break, GoalHistory, PlannerDate, ScheduleVersion, TimeSettings } from './types';
 
 export type DayState =
   | 'outOfRange'
@@ -11,7 +11,10 @@ export type DayState =
   | 'pending'
   | 'missed';
 
-export const scheduleOn = (goal: GoalHistory, date: PlannerDate) =>
+export const scheduleOn = <T extends ScheduleVersion>(
+  goal: { schedules: T[] },
+  date: PlannerDate,
+) =>
   goal.schedules.find(
     (s) => s.effectiveFrom <= date && (s.effectiveTo === null || date <= s.effectiveTo),
   );

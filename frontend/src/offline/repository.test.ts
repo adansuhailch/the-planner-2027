@@ -1,0 +1,74 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import type { TimeSettings } from '../lib/time/types';
+import { createDb } from './db';
+import { createRepository, type NewGoal } from './repository';
+
+const settings: TimeSettings = { timeZone: 'Asia/Karachi', dayStartMinutes: 0, weekStartsOn: 1 };
+const now = new Date('2027-01-02T08:00:00Z');
+const today = '2027-01-02';
+const reading: NewGoal = {
+  title: 'Reading',
+  trackingMode: 'quantity',
+  cadence: { type: 'daily' },
+  target: 16,
+  unit: 'lines',
+};
+
+let count = 0;
+const open = () => {
+  const db = createDb(`test-${++count}`);
+  return { db, repo: createRepository(db) };
+};
+
+describe('repository', () => {
+  it('keeps data after the database is closed and reopened', async () => {
+    const { db, repo } = open();
+    await repo.createGoal(reading, settings, now);
+    db.close();
+    const again = createRepository(createDb(db.name));
+    expect((await again.listGoals()).map((g) => g.title)).toEqual(['Reading']);
+  });
+
+  it('completes a goal when its entries reach the target, in one log per day', async () => {
+    const { db, repo } = open();
+    const goal = await repo.createGoal(reading, settings, now);
+    const add = (value: number) =>
+      repo.recordLog(goal.id, today, { type: 'add', value }, settings, now);
+    expect((await add(10)).log.status).toBe('open');
+    expect((await add(6)).log.status).toBe('completed');
+    expect(await db.logs.count()).toBe(1);
+    expect((await repo.loadHistory(goal.id)).completed.has(today)).toBe(true);
+    expect(await db.events.count()).toBe(3);
+  });
+
+  it('completes a checklist only when every item is ticked', async () => {
+    const { db, repo } = open();
+    const goal = await repo.createGoal(
+      {
+        title: 'Two steps',
+        trackingMode: 'checklist',
+        cadence: { type: 'daily' },
+        checklist: ['a', 'b'],
+      },
+      settings,
+      now,
+    );
+    const [a, b] = await db.checklistTemplates.orderBy('id').sortBy('sortOrder');
+    const tick = (templateItemId: string) =>
+      repo.recordLog(goal.id, today, { type: 'tick', templateItemId, done: true }, settings, now);
+    expect((await tick(a!.id)).log.status).toBe('open');
+    expect((await tick(b!.id)).log.status).toBe('completed');
+  });
+
+  it('rejects bad input and future dates without saving anything', async () => {
+    const { db, repo } = open();
+    await expect(repo.createGoal({ ...reading, title: ' ' }, settings, now)).rejects.toThrow();
+    expect(await db.goals.count()).toBe(0);
+    const goal = await repo.createGoal(reading, settings, now);
+    await expect(
+      repo.recordLog(goal.id, '2027-01-03', { type: 'skip' }, settings, now),
+    ).rejects.toThrow();
+    expect(await db.logs.count()).toBe(0);
+  });
+});
