@@ -12,7 +12,8 @@
 - Store local calendar dates as PostgreSQL `DATE` and absolute timestamps as `TIMESTAMPTZ`.
 - Store the user's IANA timezone (for example, `Asia/Karachi`) in settings.
 - Store activity history, not just totals. Analytics and streak summaries must be rebuildable.
-- Use soft deletes for synced user-owned records where tombstones are needed.
+- Every synced table has `version`, `createdAt`, `updatedAt`, and `deletedAt`. Derived caches and global definitions are not synced.
+- Keep dated history for schedules, pauses, rest days, participation, and time settings.
 - Use migrations for schema changes. Never use destructive reset commands on real user data.
 
 ## 2. Entity relationship overview
@@ -38,6 +39,15 @@ erDiagram
   USERS ||--o{ STREAK_STATES : summarizes
   USERS ||--o{ SYNC_CHANGES : produces
   USERS ||--o{ SYNC_MUTATIONS : processes
+  GOAL_LOGS ||--o{ PROGRESS_ENTRIES : totals
+  GOALS ||--o{ GOAL_PAUSES : pauses
+  USERS ||--o{ REST_DAYS : plans
+  GOALS ||--o{ REST_DAYS : may_target
+  GOALS ||--o{ STREAK_PARTICIPATION : qualifies
+  USERS ||--o{ TIME_SETTINGS_HISTORY : configures
+  USERS ||--o{ OVERRIDE_RESOLUTIONS : decides
+  USERS ||--o{ ACTIVITY_EVENTS : audits
+  USERS ||--|| SYNC_STATE : counts
 ```
 
 ## 3. Proposed tables
@@ -49,7 +59,7 @@ Account identity.
 | Column | Type | Notes |
 |---|---|---|
 | `id` | UUID | Primary key |
-| `email` | CITEXT or normalized VARCHAR | Unique, normalized lowercase |
+| `normalizedEmail` | CITEXT or normalized VARCHAR | Unique, normalized lowercase |
 | `passwordHash` | TEXT | Only a password hash; never plaintext |
 | `emailVerifiedAt` | TIMESTAMPTZ nullable | Optional if email verification is selected |
 | `createdAt` | TIMESTAMPTZ | Server timestamp |
@@ -68,9 +78,12 @@ One-to-one with `users`.
 | `timezone` | VARCHAR(64) | IANA timezone; initial default may be `Asia/Karachi`, but user can change it |
 | `locale` | VARCHAR(16) | UI locale |
 | `weekStartsOn` | SMALLINT | 0–6, validate range |
-| `theme` | VARCHAR(24) | `system`, `light`, `dark`, or supported custom theme |
+| `theme` | VARCHAR(24) | `system`, `light`, or `dark` |
 | `overallStreakRule` | VARCHAR(32) | Versioned rule identifier; default rule is documented in PRD |
-| `createdAt` / `updatedAt` | TIMESTAMPTZ | Audit timestamps |
+| `version` | INTEGER | Sync concurrency |
+| `createdAt`, `updatedAt`, `deletedAt` | TIMESTAMPTZ | Audit/sync |
+
+`timezone` and `weekStartsOn` hold the current values; `time_settings_history` records when each applied.
 
 ### 3.3 `devices`
 
@@ -97,6 +110,7 @@ User-owned categories such as Study, Spiritual, Personal, and Projects. Optional
 | `id` | UUID | Primary key |
 | `userId` | UUID | Owner FK |
 | `name` | VARCHAR(50) | Required |
+| `normalizedName` | VARCHAR(50) | Lowercased name used for uniqueness |
 | `icon` | VARCHAR(64) nullable | Icon identifier, not arbitrary HTML |
 | `colorToken` | VARCHAR(32) nullable | Design token reference |
 | `sortOrder` | INTEGER | User-controlled order |
@@ -117,36 +131,36 @@ A recurring or long-running personal goal/habit.
 | `title` | VARCHAR(100) | Required |
 | `description` | TEXT nullable | Optional |
 | `trackingMode` | ENUM/VARCHAR | `completion`, `quantity`, `duration`, `checklist` |
-| `targetValue` | NUMERIC(12,2) nullable | Required for quantity/duration; not used for checklist count if template defines count |
-| `unit` | VARCHAR(24) nullable | `lines`, `words`, `minutes`, etc. |
-| `isStreakEligible` | BOOLEAN | Whether it contributes to streaks |
+| `icon` | VARCHAR(64) nullable | Icon identifier |
+| `colorToken` | VARCHAR(32) nullable | Design token reference |
+| `reminderTime` | TIME nullable | Optional; reminders arrive in Phase 8 |
 | `startsOn` | DATE | User-local date |
 | `endsOn` | DATE nullable | User-local date |
-| `status` | ENUM/VARCHAR | `active`, `paused`, `archived` |
+| `status` | ENUM/VARCHAR | `active`, `paused`, `archived`; current-state cache, pause history lives in `goal_pauses` |
 | `sortOrder` | INTEGER | Dashboard ordering |
 | `version` | INTEGER | Optimistic concurrency |
 | `createdAt`, `updatedAt`, `deletedAt` | TIMESTAMPTZ | Audit and sync fields |
 
 ### 3.6 `goal_schedules`
 
-One goal can have one or more schedule rules.
+Dated schedule versions. An edit closes the current version and adds a new one; old versions are never overwritten.
 
 | Column | Type | Notes |
 |---|---|---|
 | `id` | UUID | Primary key |
 | `goalId` | UUID | Parent goal FK |
-| `cadence` | ENUM/VARCHAR | `daily`, `weekly`, `monthly`, `custom` |
-| `interval` | SMALLINT | Positive interval, default 1 |
-| `weekdays` | SMALLINT[] nullable | Values 0–6; define 0 consistently (recommended Sunday) |
-| `daysOfMonth` | SMALLINT[] nullable | Validate each day and define month-end behavior |
-| `startsOn` | DATE | Local calendar date |
-| `endsOn` | DATE nullable | Local calendar date |
-| `preferredTime` | TIME nullable | Wall-clock time in user's timezone |
-| `timezone` | VARCHAR(64) | Timezone used to interpret preferred time/rule |
+| `effectiveFrom` | DATE | First planner date the version applies |
+| `effectiveTo` | DATE nullable | Last planner date; null while current |
+| `cadence` | ENUM/VARCHAR | `daily`, `weekdays`, `weekly`, `monthly` |
+| `weekdays` | SMALLINT[] nullable | For `weekdays`; 0–6 with 0 = Sunday |
+| `timesPerPeriod` | SMALLINT nullable | Completed days required, for `weekly` and `monthly` |
+| `targetValue` | NUMERIC(12,2) nullable | Required for quantity/duration (duration in seconds) |
+| `unit` | VARCHAR(24) nullable | `lines`, `words`, `minutes`, etc. (display unit) |
+| `preferredTime` | TIME nullable | Wall-clock time in the user's timezone |
 | `version` | INTEGER | Sync concurrency |
 | `createdAt`, `updatedAt`, `deletedAt` | TIMESTAMPTZ | Audit/sync |
 
-Do not store arbitrary unvalidated recurrence strings. The MVP should support a deliberately small set of recurrence rules.
+Versions of one goal must not overlap. Do not store arbitrary recurrence strings.
 
 ### 3.7 `checklist_templates`
 
@@ -158,8 +172,10 @@ Reusable checklist items for a checklist-mode goal (for example, five prayer nam
 | `goalId` | UUID | Parent goal FK |
 | `label` | VARCHAR(80) | Required |
 | `sortOrder` | INTEGER | Display order |
-| `isActive` | BOOLEAN | Whether new daily logs should include it |
-| `createdAt`, `updatedAt` | TIMESTAMPTZ | Audit timestamps |
+| `effectiveFrom` | DATE | First date the item applies |
+| `effectiveTo` | DATE nullable | Last date the item applies |
+| `version` | INTEGER | Sync concurrency |
+| `createdAt`, `updatedAt`, `deletedAt` | TIMESTAMPTZ | Audit/sync |
 
 ### 3.8 `goal_logs`
 
@@ -167,11 +183,13 @@ The central activity history. Recommended: one aggregated log per goal per local
 
 | Column | Type | Notes |
 |---|---|---|
-| `id` | UUID | Primary key |
+| `id` | UUID | UUID v5 built from `goalId` and `localDate` |
 | `goalId` | UUID | Parent goal FK |
-| `localDate` | DATE | The user's calendar date; unique per goal |
-| `status` | ENUM/VARCHAR | `not_started`, `in_progress`, `completed`, `skipped` |
-| `actualValue` | NUMERIC(12,2) nullable | Recorded quantity/duration amount; use a consistent unit from goal snapshot |
+| `localDate` | DATE | The planner date; unique per goal |
+| `status` | ENUM/VARCHAR | `open`, `completed`, `skipped`; derived from entries and items, stored as a cache |
+| `skippedAt` | TIMESTAMPTZ nullable | When the user skipped it |
+| `timezoneSnapshot` | VARCHAR(64) | Timezone used to choose the date |
+| `dayStartSnapshot` | TIME | Day start used to choose the date |
 | `targetSnapshot` | NUMERIC(12,2) nullable | Target as it stood for this date |
 | `unitSnapshot` | VARCHAR(24) nullable | Unit as it stood for this date |
 | `note` | VARCHAR(500) nullable | Optional log-specific note |
@@ -187,7 +205,7 @@ Daily checklist snapshot items. Copy the checklist label into the log item so ch
 
 | Column | Type | Notes |
 |---|---|---|
-| `id` | UUID | Primary key |
+| `id` | UUID | Built from the log ID and template item ID |
 | `goalLogId` | UUID | Parent log FK |
 | `templateItemId` | UUID nullable | Original template reference, optional |
 | `labelSnapshot` | VARCHAR(80) | Historical display text |
@@ -198,7 +216,7 @@ Daily checklist snapshot items. Copy the checklist label into the log item so ch
 
 ### 3.10 `focus_sessions` (later phase)
 
-Individual timer sessions, linked to a goal where applicable.
+Individual timer sessions, linked to a goal where applicable. A finished session creates one progress entry.
 
 | Column | Type | Notes |
 |---|---|---|
@@ -225,6 +243,7 @@ One-off tasks (not recurring habits).
 | `description` | TEXT nullable | Optional |
 | `dueDate` | DATE nullable | User-local date |
 | `scheduledAt` | TIMESTAMPTZ nullable | Exact planned instant, if supplied |
+| `reminderAt` | TIMESTAMPTZ nullable | Optional reminder |
 | `priority` | ENUM/VARCHAR | `low`, `medium`, `high` |
 | `status` | ENUM/VARCHAR | `open`, `completed`, `cancelled` |
 | `completedAt` | TIMESTAMPTZ nullable | Completion instant |
@@ -259,6 +278,7 @@ Date/range-specific changes to an existing goal's target or preferred time. The 
 | `targetValue` | NUMERIC(12,2) nullable | Temporary target |
 | `preferredTime` | TIME nullable | Temporary local time |
 | `isGoalActive` | BOOLEAN nullable | Optional include/exclude toggle |
+| `approvedAt` | TIMESTAMPTZ | Decides whether an easier day is protected |
 | `version` | INTEGER | Sync concurrency |
 | `createdAt`, `updatedAt`, `deletedAt` | TIMESTAMPTZ | Audit/sync |
 
@@ -273,7 +293,7 @@ Date/range-specific changes to an existing goal's target or preferred time. The 
 | `version` | INTEGER | Optimistic concurrency |
 | `createdAt`, `updatedAt`, `deletedAt` | TIMESTAMPTZ | Audit/sync |
 
-Unique constraint: `(userId, localDate)` for active notes.
+A note is identified by `(userId, localDate)`, which is unique for active notes. When two copies are merged, both texts are kept.
 
 ### 3.15 `achievement_definitions`
 
@@ -301,8 +321,11 @@ Global, seeded definitions shipped with the app. They are not user-owned.
 | `criteriaVersion` | INTEGER | Criteria version earned |
 | `unlockedAt` | TIMESTAMPTZ | Permanent earned timestamp |
 | `evidence` | JSONB nullable | Minimal proof values, not sensitive notes |
+| `awardKey` | VARCHAR(64) | Fixed value for one-time badges; identifies each repeat of Personal Record |
+| `version` | INTEGER | Sync concurrency |
+| `createdAt`, `updatedAt`, `deletedAt` | TIMESTAMPTZ | Audit/sync |
 
-Unique constraint: `(userId, achievementSlug, criteriaVersion)` to prevent duplicate unlocks.
+Unique constraint: `(userId, achievementSlug, criteriaVersion, awardKey)` to prevent duplicate unlocks.
 
 ### 3.17 `streak_states` (derived cache)
 
@@ -316,6 +339,7 @@ Optional cache for fast dashboard rendering. It is never the source of truth.
 | `currentCount` | INTEGER | Rebuildable cache |
 | `longestCount` | INTEGER | Rebuildable cache |
 | `lastQualifiedDate` | DATE nullable | User-local date |
+| `unit` | VARCHAR(8) | `days`, `weeks`, or `months` |
 | `calculationVersion` | INTEGER | Allows rule changes/rebuilds |
 | `updatedAt` | TIMESTAMPTZ | Cache timestamp |
 
@@ -325,9 +349,55 @@ Unique constraint: `(userId, goalId)` with a deliberate strategy for the overall
 
 `sync_mutations` records processed client mutation IDs to make retries idempotent. Unique constraint: `(userId, clientMutationId)`.
 
-`sync_changes` is an ordered per-user change feed. Suggested fields: `id BIGSERIAL`, `userId`, `entityType`, `entityId`, `operation`, `entityVersion`, `payload JSONB` or a safe tombstone, `createdAt`. Index `(userId, id)`.
+`sync_changes` is an ordered per-user change feed. Suggested fields: `userId`, `sequence BIGINT`, `entityType`, `entityId`, `operation`, `entityVersion`, `payload JSONB` or a safe tombstone, `createdAt`. Unique constraint `(userId, sequence)`.
+
+`sync_state` holds `userId` and `lastSequence`. The server increases it in the same transaction that saves the change, so numbers become visible in order.
 
 Avoid storing unnecessary copies of private content in sync logs. Define retention and cleanup rules before launch.
+
+### 3.19 `progress_entries`
+
+One row per amount recorded, such as "+5" or "+10".
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | UUID | Client-generated, reused on retry |
+| `goalLogId` | UUID | Parent log FK |
+| `value` | NUMERIC(12,2) | Amount; seconds for duration |
+| `recordedAt` | TIMESTAMPTZ | When it was recorded |
+| `deviceId` | UUID nullable | Originating device |
+| `version` | INTEGER | Sync concurrency |
+| `createdAt`, `updatedAt`, `deletedAt` | TIMESTAMPTZ | Audit/sync |
+
+Correcting an entry soft-deletes it and adds a new one.
+
+### 3.20 `goal_pauses` and `rest_days`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | UUID | Primary key |
+| `userId` | UUID | Owner FK |
+| `goalId` | UUID | Required for a pause. For a rest day, null means all goals |
+| `startsOn`, `endsOn` | DATE | `endsOn` may be null for an open pause |
+| `approvedAt` | TIMESTAMPTZ | Protects a day only if before that planner day started |
+| `version` | INTEGER | Sync concurrency |
+| `createdAt`, `updatedAt`, `deletedAt` | TIMESTAMPTZ | Audit/sync |
+
+### 3.21 `streak_participation`
+
+`id`, `userId`, `goalId`, `effectiveFrom`, `effectiveTo`, plus the sync columns. Records which goals count towards the overall streak, and from when.
+
+### 3.22 `time_settings_history`
+
+`id`, `userId`, `effectiveFrom`, `timezone`, `dayStartTime` (00:00–06:00), `weekStartsOn`, plus the sync columns.
+
+### 3.23 `override_resolutions`
+
+`id`, `userId`, `goalId`, `localDate`, `chosenOverrideId`, plus the sync columns.
+
+### 3.24 `activity_events`
+
+Append-only audit trail: `id`, `userId`, `entityType`, `entityId`, `localDate`, `action`, `before`, `after`, `occurredAt`, `deviceId`. It excludes note text, is included in export, and is removed on account deletion. Events are never edited, so they need no `version`.
 
 ## 4. Indexes and constraints
 
@@ -335,14 +405,18 @@ Initial expected indexes:
 
 - `users(normalizedEmail)` unique.
 - `goals(userId, status, sortOrder)`.
-- `goal_schedules(goalId, startsOn, endsOn)`.
+- `goal_schedules(goalId, effectiveFrom, effectiveTo)`.
 - `goal_logs(goalId, localDate)` unique.
 - `goal_logs(localDate)` for date-oriented reporting when paired with ownership access path.
 - `tasks(userId, dueDate, status)`.
 - `special_days(userId, startsOn, endsOn)`.
 - `daily_notes(userId, localDate)` unique.
 - `user_achievements(userId, unlockedAt)`.
-- `sync_changes(userId, id)`.
+- `sync_changes(userId, sequence)` unique.
+- `progress_entries(goalLogId)`.
+- `goal_pauses(goalId, startsOn, endsOn)`.
+- `rest_days(userId, startsOn, endsOn)`.
+- `activity_events(userId, occurredAt)`.
 - `sync_mutations(userId, clientMutationId)` unique.
 
 Add indexes based on actual queries and `EXPLAIN` output rather than indexing every column.
@@ -351,14 +425,14 @@ Add indexes based on actual queries and `EXPLAIN` output rather than indexing ev
 
 ### Analytics
 
-Calculate analytics from `goal_logs`, `goal_log_items`, `focus_sessions`, `tasks`, and schedule expectations. A cached aggregate may be added after measuring performance, but it must be reproducible from source records.
+Calculate totals, completion, streaks, and analytics from `progress_entries`, `goal_logs`, `goal_log_items`, `tasks`, and the dated rules (schedules, pauses, rest days, overrides). A cached aggregate may be added after measuring performance, but it must be reproducible from source records.
 
 ### Streaks
 
 The streak engine reads:
 
 - goal schedule for the user's local date,
-- goal status/target snapshot,
+- pauses, rest days, approved overrides, and the target snapshot,
 - checklist completions when tracking mode is checklist,
 - the user's timezone and streak preferences.
 
@@ -371,7 +445,8 @@ Daily logs capture `targetSnapshot` and `unitSnapshot`. Editing a goal from 16 l
 ## 6. Data types and timezone conventions
 
 - `DATE` means a date on the user's calendar, not midnight UTC.
-- `TIMESTAMPTZ` means an absolute instant.
+- `TIMESTAMPTZ` means an absolute instant, stored in UTC.
+- A planner date applies the user's timezone and day-start boundary (PRD FR-08).
 - `TIME` for preferred recurring wall-clock times must always be interpreted with an IANA timezone.
 - Store the IANA timezone in `user_settings` and snapshot the timezone used to interpret a scheduled item if historical correctness requires it.
 - When the user changes timezone, do not rewrite historical local dates. Apply the new timezone to future scheduling unless the user explicitly chooses otherwise.
@@ -381,8 +456,10 @@ Daily logs capture `targetSnapshot` and `unitSnapshot`. Editing a goal from 16 l
 
 Do not create every table in the first migration.
 
-- **Phase 2:** local Dexie schema for categories, goals, schedules, logs, checklist templates/log items, tasks, special days/overrides, daily notes.
-- **Phase 3:** achievement definitions/unlocks and streak calculation state (local first).
+- **Phase 2 (by January 2):** local Dexie schema for categories, goals, schedule versions, logs, progress entries, checklist templates and log items, pauses, rest days, time settings history, and activity events.
+- **Phase 2 (after the checkpoint):** special days, overrides, override resolutions, tasks, and daily notes.
+- **Phase 3:** achievement definitions and unlocks, streak participation, and streak calculation state (local first).
+
 - **Phase 5:** analytics query layer and optional aggregate cache only if measurements justify it.
 - **Phase 6:** cloud tables for users/settings and user-owned records; migrations and ownership constraints.
 - **Phase 7:** devices, sync mutations, sync changes, tombstone support, versions.
@@ -395,3 +472,4 @@ Do not create every table in the first migration.
 - Avoid `ON DELETE CASCADE` behavior that unexpectedly destroys synced history. Design explicit deletion/retention flows.
 - Add a tested export format before relying on cloud storage as the only copy.
 - Never store streak counter values as the sole evidence of a streak.
+- Exports carry a format version number and include the audit trail.

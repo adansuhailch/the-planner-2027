@@ -6,14 +6,28 @@ Phases are ordered by dependency, not by calendar deadline. Each phase has an ap
 |---|---|---|---|
 | 0 | Product planning and architecture | Approved PRD, architecture, database plan, workflow | Product decisions |
 | 1 | Design system and UI shell | Original Special Neo-Brutalist responsive shell | Phase 0 |
-| 2 | Local-first core planner | Goals, habits, logs, tasks, notes, IndexedDB, minimum offline app shell | Phase 1 |
+| 2 | Local-first core planner | Time engine, goals, logs, schedule and override rules, tasks, notes, export/restore, offline shell | Phase 1 |
 | 3 | Streaks and achievements | Deterministic streak engine and badge collection | Phase 2 |
-| 4 | Calendar and special days | Calendar, schedules, date overrides | Phase 2 |
+| 4 | Calendar and special days | Calendar screens, special-day creation and conflict resolution | Phases 2–3 |
 | 5 | Analytics | Daily/weekly/monthly/yearly analytics | Phases 2–4 |
-| 6 | Custom backend and authentication | Express API, PostgreSQL, user accounts | Phase 0; local MVP stable |
+| 6 | Custom backend and authentication | Express API, PostgreSQL, user accounts | Phase 0; Phases 1–5 stable |
 | 7 | Multi-device synchronization | Retry-safe sync, conflict handling, account data merge | Phase 6 |
 | 8 | PWA polish, reminders, animation | Install experience, notifications fallback, polished motion | Phases 2–7 as relevant |
 | 9 | Testing and launch | Security, accessibility, regression, backup/restore, release | All previous phases |
+
+## January 2, 2027 checkpoint
+
+A first usable offline planner, delivered inside Phase 2 (steps 1–4). It is not version 1.0 and does not complete Phase 2. Scope and release check: PRD section 4.1.1.
+
+| Date | Work | Gate |
+|---|---|---|
+| December 29 | Documents, `frontend/` setup, visual directions | Approve documents; pick a direction |
+| December 30 | Tokens, both themes, responsive shell | Approve Phase 1 |
+| December 31 | Time engine, schedule rules with tests, local database | Review rules and tests |
+| January 1 | Goals, four tracking modes, logs, pauses, rest days, Today | Test on a phone |
+| January 2 | Export and restore, offline shell, fixes, release check, publish | Accept or hold |
+
+If a check fails, the date or scope moves; the check stays. Decorative motion is cut first, and any further cut needs approval.
 
 ## Phase 0 acceptance checklist
 
@@ -30,7 +44,11 @@ Phases are ordered by dependency, not by calendar deadline. Each phase has an ap
 
 ## Phase 1 acceptance checklist
 
+- [ ] A visual direction is chosen from 2–3 original options.
 - [ ] Design tokens and typography are documented.
+- [ ] Light and dark themes pass contrast checks.
+- [ ] Interface text is kept outside components.
+- [ ] Lint, type-check, tests, and build pass.
 - [ ] Mobile navigation and dashboard shell work.
 - [ ] Tablet and desktop layouts are responsive.
 - [ ] Keyboard focus and contrast are usable.
@@ -42,8 +60,13 @@ Phases are ordered by dependency, not by calendar deadline. Each phase has an ap
 - [ ] User can create/edit/archive/delete goals locally.
 - [ ] Completion, quantity, duration, and checklist modes work.
 - [ ] Daily logs survive reload and browser restart.
-- [ ] Tasks, daily notes, and schedule basics work.
-- [ ] User can export and re-import local data.
+- [ ] Daily, weekday, weekly, and monthly schedules work.
+- [ ] Goal-specific and global rest days and goal pauses work.
+- [ ] History is unchanged by later schedule or target edits.
+- [ ] Special-day override conflicts are detected.
+- [ ] Tasks and daily notes work.
+- [ ] User can export local data and restore it on a clean install.
+- [ ] Persistent storage is requested and refusal is handled.
 - [ ] Cached PWA shell launches offline after first successful load/install.
 - [ ] Offline UI clearly indicates current connectivity and local persistence.
 
@@ -60,7 +83,8 @@ Phases are ordered by dependency, not by calendar deadline. Each phase has an ap
 ## Phase 4 acceptance checklist
 
 - [ ] Day/week/month calendar views work.
-- [ ] Custom schedules are editable.
+- [ ] Schedules can be edited from the calendar.
+- [ ] Special days can be created and override conflicts resolved.
 - [ ] Special days can override a goal without changing its normal schedule.
 - [ ] Override dates and expiry behavior are correct.
 

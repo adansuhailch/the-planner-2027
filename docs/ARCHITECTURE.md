@@ -13,7 +13,7 @@
 
 ## 2. High-level system
 
-The user-confirmed choices are React, Express, PostgreSQL, and a new repository. TypeScript, Vite, Prisma, Dexie, and the supporting UI libraries are recommendations in this proposal, not separate user-confirmed requirements. Review them before implementation.
+The user has approved React, TypeScript, Vite, Express, PostgreSQL, Prisma ORM 7, IndexedDB through Dexie, and Motion. Changing them needs approval.
 
 ```mermaid
 flowchart TB
@@ -39,12 +39,13 @@ The browser's local IndexedDB store is used for immediate interaction and offlin
 
 - React + TypeScript.
 - Vite for development/build tooling.
+- npm, ESLint, Prettier, and Vitest. Playwright is added when complete user flows exist.
 - React Router for screen navigation when routes are introduced.
 - Dexie over IndexedDB for structured local storage and transactions.
 - Custom CSS variables and CSS Modules for the original Neo-Brutalist design system.
 - Lucide React for a consistent icon family.
 - Recharts in the analytics phase.
-- Motion for most UI transitions. GSAP/Rive are optional and should only be added for a specific sequence that cannot be handled cleanly with Motion or CSS.
+- Motion is the primary animation library. GSAP and Rive are deferred until there is a demonstrated need.
 - Vite PWA tooling/service worker for app-shell caching. Establish offline launch as part of the core offline phase; defer installation polish and notification work until the PWA phase.
 
 Do not add a global state library on day one. Start with React state/context for small app-wide concerns. Add a state library only if real complexity appears. Keep IndexedDB as the durable local data store, not React state.
@@ -61,7 +62,7 @@ Do not add a global state library on day one. Start with React state/context for
 ### Database
 
 - PostgreSQL.
-- Prisma ORM and migrations; use documentation that matches the installed major version.
+- Prisma ORM 7 and migrations; use version 7 documentation. Do not upgrade to another major version without approval.
 - UUIDs for application-facing record IDs.
 - `DATE` for user-local calendar dates and `TIMESTAMPTZ` for absolute instants.
 - Use numeric columns for quantities where exact decimals are useful; use integer seconds for duration sessions.
@@ -98,6 +99,8 @@ Do not force every tiny feature to have every file. Use the structure when it im
 
 The app must not wait for the API before reflecting a normal local change.
 
+A change, its audit event, and (from Phase 7) its outbox entry are written in one local transaction, so none can be saved without the others. Quantity and duration progress is added as individual entries; totals are calculated from them.
+
 ### Local database boundaries
 
 React components must not call Dexie tables directly. Use feature repositories/services so the storage implementation can be tested and changed without rewriting UI components.
@@ -121,12 +124,20 @@ The server authenticates the account, checks record ownership, validates payload
 
 The server returns changes after the client's last stored cursor. The client applies each change in a local transaction and advances the cursor only after successful application.
 
+### Ordering and duplicate prevention
+
+- Each user has a sequence number, updated in the same transaction as the change it numbers. Pull cursors use it. A plain auto-increment is not used, because saves can finish out of number order.
+- A goal log's ID is built from its goal ID and planner date (UUID v5), so two offline devices create the same record.
+- Daily notes are identified by user and date.
+- Progress entries keep their client-generated ID on every retry.
+
 ### Conflict handling
 
 - Use integer `version` fields for mutable synced records.
 - If a mutation's base version is stale, return a conflict response rather than silently overwriting newer data.
 - Activity logs should be treated carefully: separate append-only focus sessions and checklist-item actions reduce overwrite collisions.
 - For a conflict on a goal definition or note, preserve both copies or ask the user to choose. Do not silently lose text or targets.
+- All synced records have a `version` and are soft-deleted.
 - Soft-delete synced records with `deletedAt` tombstones until devices have had a chance to receive the deletion.
 - Do not use device clocks as the only authority for ordering changes.
 
@@ -188,6 +199,8 @@ The exact hosting topology and session library should be chosen before Phase 6, 
 - Handle offline/online state visibly.
 - Retry queued changes safely.
 - Add update notification behavior so a service-worker update does not unexpectedly discard a user's unsent work.
+- Request persistent storage with `navigator.storage.persist()`, and handle refusal.
+- Provide export and validated restore from Phase 2.
 
 ### Graceful limitations
 
@@ -197,18 +210,19 @@ The exact hosting topology and session library should be chosen before Phase 6, 
 
 ## 10. Observability and testing
 
-- Frontend unit/component tests with a React-compatible test runner.
+- Unit and component tests with Vitest.
 - Backend unit/integration tests with a test PostgreSQL database where practical.
 - API tests for authentication, authorization, validation, idempotency, and conflicts.
-- End-to-end tests for create goal → log activity → offline/reopen → sync.
-- Explicit timezone tests around local midnight, daylight-saving transitions where applicable, and travel/timezone changes.
+- End-to-end tests with Playwright, once complete flows exist, for create goal → log activity → offline/reopen, and later sync.
+- Time-engine tests around the day-start boundary, week start, daylight-saving transitions, and timezone changes.
+- Streak and analytics tests that use the worked examples in the PRD.
 - Do not log personal journal text, passwords, cookies, or complete activity payloads.
 
 ## 11. Deployment topology
 
 The first production topology can be simple:
 
-- Frontend static PWA hosted on a static hosting provider.
+- Frontend static PWA hosted on Vercel (proposed), over HTTPS, for the initial frontend deployment.
 - Express API hosted as a Node service.
 - PostgreSQL hosted separately (managed PostgreSQL is acceptable; the Express backend remains custom-owned code).
 - HTTPS for all production services.
@@ -220,10 +234,16 @@ A custom backend does not require personally administering a database server. A 
 
 Do not select these prematurely:
 
-- Final hosting provider and production domain.
+- Backend and database hosting, and the production domain. The app and API should share one domain.
 - Push service provider.
 - Real-time WebSocket updates (REST sync is sufficient initially).
 - Redis, job queues, or microservices.
 - Third-party calendar integrations.
 - Advanced recurrence standards.
 - Social or team features.
+
+## 13. Time engine
+
+One shared module of pure functions answers every date question: planner date, week and month boundaries, and the state of a goal on a day. Screens, streaks, and analytics all use it, so they cannot disagree.
+
+Its inputs are dated records: schedule versions, pauses, rest days, approved special-day overrides, and time settings. It reads no clock of its own; the current instant is passed in, which makes it testable. The rules are in PRD FR-08.
