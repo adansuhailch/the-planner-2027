@@ -57,6 +57,25 @@ export const messages = {
       save: 'The goal could not be saved. Check your browser storage and try again.',
     },
   },
+  backup: {
+    heading: 'Backup',
+    intro:
+      'Your goals are stored only in this browser. Save a backup file regularly and keep it private.',
+    export: 'Download backup',
+    exported: 'Backup created. Check your Downloads folder.',
+    choose: 'Restore from a backup file',
+    preview: (goals: number, date: string) =>
+      `This file has ${goals} goals and was saved on ${date}.`,
+    warning:
+      'Restoring replaces everything now in the app. Download a backup first if you want to keep it.',
+    restore: 'Replace my data',
+    cancel: 'Cancel',
+    restored: 'Your data was restored.',
+    invalid: 'That file is not a readable backup. Nothing was changed.',
+    failed: 'That did not work. Your data was not changed.',
+    persisted: 'This browser has agreed to keep your data.',
+    notPersisted: 'This browser may clear your data if space runs low, so keep backups.',
+  },
   manage: {
     edit: 'Edit',
     title: 'Title',

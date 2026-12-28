@@ -9,8 +9,16 @@ New packages: `dexie` (approved storage library), `uuid` (record IDs that also w
 
 `markedDoneAt` is added to goal logs, beyond the database plan, so that a goal marked done by hand stays different from one that reached its target.
 
-## Not built yet (step 3)
+## Managing goals
 
-Editing, archiving and deleting goals, categories, pauses, rest days, saving time settings, and logging progress on screen.
+Title and target can be edited (a new target starts with the next day or period). Goals can be paused from tomorrow, resumed, archived or deleted. Deleting hides a goal and keeps its records.
 
-The Goals screen can create and list goals. It uses the device's timezone, a midnight day start and Monday weeks until settings are built.
+## Backup
+
+The More screen downloads all tables, including the audit trail, as versioned JSON. The file is not encrypted. Restoring checks the file, shows a preview and replaces all data in one transaction. Merging is not built.
+
+## Not built yet
+
+Changing how often a goal repeats, editing checklist items, restoring an archived goal, categories, rest days, past-day editing, time settings, offline launch and installation.
+
+The app uses the device's timezone, a midnight day start and Monday weeks.

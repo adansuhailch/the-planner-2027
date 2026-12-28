@@ -3,7 +3,8 @@ import { createDb } from './db';
 import { createRepository } from './repository';
 
 /** The one database and repository the app uses. */
-export const repository = createRepository(createDb());
+export const db = createDb();
+export const repository = createRepository(db);
 
 /** Defaults until the settings screen exists. */
 export const deviceSettings = (): TimeSettings => ({
