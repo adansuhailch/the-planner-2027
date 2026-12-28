@@ -91,6 +91,18 @@ describe('repository', () => {
     expect(await db.goals.count()).toBe(1);
   });
 
+  it('plans rest days ahead only, and shows a past day as missed', async () => {
+    const { repo } = open();
+    await repo.createGoal(reading, settings, now);
+    await expect(repo.planRest(null, today, settings, now)).rejects.toThrow();
+    await repo.planRest(null, '2027-01-03', settings, now);
+    expect(await repo.loadDay('2027-01-03', settings)).toHaveLength(0);
+    expect((await repo.loadDay(today, settings, '2027-01-04'))[0]?.state).toBe('missed');
+    const [rest] = await repo.listRests(today);
+    await repo.cancelRest(rest!.id, settings, now);
+    expect(await repo.loadDay('2027-01-03', settings)).toHaveLength(1);
+  });
+
   it('rejects bad input and future dates without saving anything', async () => {
     const { db, repo } = open();
     await expect(repo.createGoal({ ...reading, title: ' ' }, settings, now)).rejects.toThrow();

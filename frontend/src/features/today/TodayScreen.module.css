@@ -86,3 +86,13 @@
   background: var(--color-pop);
   border-radius: var(--radius);
 }
+
+.picker {
+  min-height: 2.75rem;
+  padding: var(--space-2);
+  font: inherit;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius);
+}

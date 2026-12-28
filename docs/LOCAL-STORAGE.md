@@ -19,10 +19,14 @@ The More screen downloads all tables, including the audit trail, as versioned JS
 
 ## Not built yet
 
-Changing how often a goal repeats, editing checklist items, restoring an archived goal, categories, rest days, past-day editing, time settings.
+Changing how often a goal repeats, editing checklist items, restoring an archived goal, categories, time settings.
 
 The app uses the device's timezone, a midnight day start and Monday weeks.
 
 ## Installable app (step 4)
 
 `vite-plugin-pwa` builds the manifest and a service worker that caches the app for offline launch. An update takes effect after all app windows are closed. `frontend/vercel.json` lets every screen address load on Vercel.
+
+## Rest days and past days
+
+Single rest days are planned on the More screen, for one goal or all, and only for a future date. The Today screen can show and correct any earlier date; goals appear from the day they were created.

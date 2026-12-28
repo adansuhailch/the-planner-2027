@@ -249,11 +249,11 @@ export function createRepository(db: PlannerDb) {
   }
 
   /** What the Today screen shows: every goal that is due or counting on `date`. */
-  async function loadDay(date: PlannerDate, settings: TimeSettings) {
+  async function loadDay(date: PlannerDate, settings: TimeSettings, today = date) {
     const rows = [];
     for (const goal of await listGoals()) {
       const history = await loadHistory(goal.id);
-      const state = dayState(history, date, date, settings);
+      const state = dayState(history, date, today, settings);
       if (['outOfRange', 'paused', 'rest', 'notScheduled'].includes(state)) continue;
       const schedule = scheduleOn(
         { schedules: await db.schedules.where({ goalId: goal.id }).toArray() },
@@ -266,7 +266,7 @@ export function createRepository(db: PlannerDb) {
       rows.push({
         goal,
         state,
-        period: periodState(history, date, date, settings),
+        period: periodState(history, date, today, settings),
         target: schedule?.target ?? null,
         unit: schedule?.unit ?? null,
         total: entries.reduce((sum, e) => sum + (e.deletedAt ? 0 : e.value), 0),
@@ -399,7 +399,51 @@ export function createRepository(db: PlannerDb) {
       return null;
     });
 
+  /** A rest day must be planned before it starts, or it would protect nothing. */
+  async function planRest(
+    goalId: string | null,
+    date: PlannerDate,
+    settings: TimeSettings,
+    now: Date,
+  ) {
+    const today = plannerDate(now, settings);
+    if (!(date > today)) throw new Error('A rest day must be in the future');
+    await db.transaction('rw', [db.restDays, db.events], async () => {
+      const rest = {
+        ...meta(now),
+        goalId,
+        startsOn: date,
+        endsOn: date,
+        approvedAt: now.toISOString(),
+      };
+      await db.restDays.add(rest);
+      await audit(now, 'restDay', rest.id, date, 'create', null, rest);
+    });
+  }
+
+  /** Only a rest day that has not started can be removed, so history stays as it was. */
+  async function cancelRest(id: string, settings: TimeSettings, now: Date) {
+    await db.transaction('rw', [db.restDays, db.events], async () => {
+      const rest = await db.restDays.get(id);
+      if (!rest || !(rest.startsOn > plannerDate(now, settings))) {
+        throw new Error('This rest day cannot be removed');
+      }
+      await db.restDays.update(id, {
+        deletedAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+        version: rest.version + 1,
+      });
+      await audit(now, 'restDay', id, rest.startsOn, 'delete', rest, null);
+    });
+  }
+
+  const listRests = (today: PlannerDate) =>
+    db.restDays.filter((r) => !r.deletedAt && r.startsOn > today).sortBy('startsOn');
+
   return {
+    planRest,
+    cancelRest,
+    listRests,
     createGoal,
     listGoals,
     recordLog,

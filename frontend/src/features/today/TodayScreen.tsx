@@ -11,21 +11,23 @@ const text = messages.today;
 const currentDate = () => plannerDate(new Date(), deviceSettings());
 
 export function TodayScreen() {
-  const [date, setDate] = useState(currentDate);
+  const [today, setToday] = useState(currentDate);
+  const [picked, setPicked] = useState('');
+  const date = picked && picked < today ? picked : today;
   const [rows, setRows] = useState<DayRow[] | 'error'>();
   const [failed, setFailed] = useState(false);
 
   // Move to the new day if the app stays open past midnight.
   useEffect(() => {
-    const timer = setInterval(() => setDate(currentDate()), 30_000);
+    const timer = setInterval(() => setToday(currentDate()), 30_000);
     return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
-    const query = liveQuery(() => repository.loadDay(date, deviceSettings()));
+    const query = liveQuery(() => repository.loadDay(date, deviceSettings(), today));
     const subscription = query.subscribe({ next: setRows, error: () => setRows('error') });
     return () => subscription.unsubscribe();
-  }, [date]);
+  }, [date, today]);
 
   async function change(goalId: string, logChange: LogChange) {
     try {
@@ -48,6 +50,21 @@ export function TodayScreen() {
       <p className={styles.date}>
         {new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'full' })}
       </p>
+      <label>
+        {text.pickDate}{' '}
+        <input
+          className={styles.picker}
+          type="date"
+          value={date}
+          max={today}
+          onChange={(e) => setPicked(e.target.value)}
+        />
+      </label>
+      {date !== today && (
+        <button className={styles.picker} onClick={() => setPicked('')}>
+          {text.backToToday}
+        </button>
+      )}
       {daily.length > 0 && (
         <div>
           <p role="status">{text.count(done, daily.length)}</p>
