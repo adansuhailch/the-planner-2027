@@ -46,7 +46,7 @@ The browser's local IndexedDB store is used for immediate interaction and offlin
 - Lucide React for a consistent icon family.
 - Recharts in the analytics phase.
 - Motion is the primary animation library. GSAP and Rive are deferred until there is a demonstrated need.
-- Vite PWA tooling/service worker for app-shell caching. Establish offline launch as part of the core offline phase; defer installation polish and notification work until the PWA phase.
+- Vite PWA tooling/service worker for app-shell caching. Establish basic installability (manifest, icons, standalone display) and offline launch in Phase 2; defer install-experience polish and notification work to Phase 8.
 
 Do not add a global state library on day one. Start with React state/context for small app-wide concerns. Add a state library only if real complexity appears. Keep IndexedDB as the durable local data store, not React state.
 
@@ -194,6 +194,7 @@ The exact hosting topology and session library should be chosen before Phase 6, 
 ### Core offline requirements
 
 - Cache the app shell and static assets needed to launch.
+- Provide a web app manifest with `standalone` display and app icons (192×192, 512×512, maskable), so the app can be installed on Android. Installation requires HTTPS.
 - Keep goal/task/log/note data in IndexedDB.
 - Never rely on Cache Storage as the database for user records.
 - Handle offline/online state visibly.

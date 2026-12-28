@@ -66,7 +66,7 @@ Work in this order:
 1. Time engine and schedule rules, with tests.
 2. Local Dexie schema and repository layer.
 3. Categories, goals, logs, progress entries, pauses, rest days, and the Today screen.
-4. Export, restore, persistent storage, and the offline shell.
+4. Export, restore, persistent storage, the offline shell, and basic PWA installability (manifest, icons, standalone display, Android installation).
 
 Steps 1–4 form the January 2 checkpoint. Then:
 

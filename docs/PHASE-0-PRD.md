@@ -74,6 +74,7 @@ Included:
 - Completion, quantity, duration, and checklist tracking.
 - Daily activity logs and historical editing.
 - Local IndexedDB persistence and offline use.
+- Basic PWA installability: web app manifest, app icons, standalone display mode, installation or Add to Home Screen on Android, and offline launch after installation.
 - Data export and restoration.
 
 Postponed, and still part of the product:
@@ -87,13 +88,17 @@ Postponed, and still part of the product:
 | Analytics | Phase 5 |
 | User accounts, cloud backup | Phase 6 |
 | Multi-device synchronization | Phase 7 |
-| Push notifications, reminders, advanced animation polish | Phase 8 |
+| Push notifications, reminders, install-experience polish, advanced animation polish | Phase 8 |
 | Full release testing | Phase 9 |
 
 Release check for the checkpoint:
 
 - Lint, type-check, unit tests, and build pass.
-- The app reopens offline on a phone with data intact.
+- The web app manifest sets the name, short name, start URL, scope, theme and background colours, and `standalone` display.
+- App icons include 192×192, 512×512, and a maskable version.
+- On an Android phone, the app can be installed or added to the Home Screen from the deployed HTTPS site.
+- Opened from its icon, it runs standalone, without the browser address bar.
+- After installation and one online load, it launches in airplane mode with data intact.
 - An export restores correctly on a clean install.
 - Keyboard, contrast, narrow-screen, and reduced-motion checks pass.
 
@@ -304,7 +309,7 @@ A user can create one daily note per local date in the MVP. Notes are private, e
 
 ### FR-12 — Offline behavior
 
-The installed PWA can launch offline after its app shell has been cached. Core features—viewing and editing goals, recording logs, viewing cached calendar/history, tasks, and notes—must work without a network connection. Writes are saved locally first. The UI indicates offline status and pending sync status when an account is connected. The app requests persistent browser storage and explains that the browser may refuse, so exports remain important.
+The PWA is installable by the January 2 checkpoint (section 4.1.1). The installed PWA can launch offline after its app shell has been cached. Core features—viewing and editing goals, recording logs, viewing cached calendar/history, tasks, and notes—must work without a network connection. Writes are saved locally first. The UI indicates offline status and pending sync status when an account is connected. The app requests persistent browser storage and explains that the browser may refuse, so exports remain important.
 
 ### FR-13 — Account and sync
 
