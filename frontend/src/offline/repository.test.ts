@@ -74,6 +74,23 @@ describe('repository', () => {
     expect((await repo.loadDay(today, settings))[0]?.state).toBe('pending');
   });
 
+  it('changes a target from tomorrow, and can pause and delete', async () => {
+    const { db, repo } = open();
+    const goal = await repo.createGoal(reading, settings, now);
+    await repo.editGoal(goal.id, { title: 'Read', target: 20 }, settings, now);
+    expect((await repo.loadDay(today, settings))[0]?.target).toBe(16);
+    expect((await repo.loadDay('2027-01-03', settings))[0]?.target).toBe(20);
+
+    await repo.setPaused(goal.id, true, settings, now);
+    expect(await repo.loadDay('2027-01-03', settings)).toHaveLength(0);
+    await repo.setPaused(goal.id, false, settings, now);
+    expect(await repo.loadDay('2027-01-03', settings)).toHaveLength(1);
+
+    await repo.deleteGoal(goal.id, settings, now);
+    expect(await repo.listGoals()).toHaveLength(0);
+    expect(await db.goals.count()).toBe(1);
+  });
+
   it('rejects bad input and future dates without saving anything', async () => {
     const { db, repo } = open();
     await expect(repo.createGoal({ ...reading, title: ' ' }, settings, now)).rejects.toThrow();

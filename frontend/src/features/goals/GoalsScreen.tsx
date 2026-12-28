@@ -1,16 +1,18 @@
 import { liveQuery } from 'dexie';
 import { useEffect, useState, type FormEvent } from 'react';
 import { messages } from '../../app/messages';
+import { plannerDate } from '../../lib/time/dates';
 import type { Cadence } from '../../lib/time/types';
-import type { Goal, TrackingMode } from '../../offline/db';
+import type { TrackingMode } from '../../offline/db';
 import { deviceSettings, repository } from '../../offline/planner';
+import { GoalItem, type ManagedGoal } from './GoalItem';
 import { readGoalForm } from './readGoalForm';
 import styles from './GoalsScreen.module.css';
 
 const text = messages.goalForm;
 
 export function GoalsScreen() {
-  const [goals, setGoals] = useState<Goal[] | 'error'>();
+  const [goals, setGoals] = useState<ManagedGoal[] | 'error'>();
   const [mode, setMode] = useState<TrackingMode>('completion');
   const [cadence, setCadence] = useState<Cadence['type']>('daily');
   const [notice, setNotice] = useState('');
@@ -18,7 +20,9 @@ export function GoalsScreen() {
 
   // liveQuery re-runs the query whenever the saved goals change.
   useEffect(() => {
-    const subscription = liveQuery(repository.listGoals).subscribe({
+    const subscription = liveQuery(() =>
+      repository.loadManaged(plannerDate(new Date(), deviceSettings())),
+    ).subscribe({
       next: setGoals,
       error: () => setGoals('error'),
     });
@@ -128,10 +132,8 @@ export function GoalsScreen() {
         {Array.isArray(goals) && goals.length === 0 && <p>{messages.goalList.empty}</p>}
         {Array.isArray(goals) && (
           <ul>
-            {goals.map((goal) => (
-              <li key={goal.id}>
-                <strong>{goal.title}</strong>: {text.modes[goal.trackingMode]}
-              </li>
+            {goals.map((row) => (
+              <GoalItem key={row.goal.id} row={row} />
             ))}
           </ul>
         )}

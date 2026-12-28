@@ -1,6 +1,6 @@
 import { v4 as uuid, v5 as uuidFrom } from 'uuid';
-import { plannerDate } from '../lib/time/dates';
-import { dayState, periodState, scheduleOn } from '../lib/time/goalState';
+import { addDays, plannerDate } from '../lib/time/dates';
+import { dayState, editStartsOn, periodState, scheduleOn } from '../lib/time/goalState';
 import type { Cadence, GoalHistory, PlannerDate, TimeSettings } from '../lib/time/types';
 import type { Goal, GoalLog, Meta, PlannerDb, TrackingMode } from './db';
 
@@ -282,5 +282,133 @@ export function createRepository(db: PlannerDb) {
     return rows;
   }
 
-  return { createGoal, listGoals, recordLog, loadHistory, loadDay };
+  /** Goals with what the Goals screen needs to manage them. */
+  async function loadManaged(today: PlannerDate) {
+    const rows = [];
+    for (const goal of await listGoals()) {
+      const versions = await db.schedules.where({ goalId: goal.id }).toArray();
+      const pauses = await db.pauses.where({ goalId: goal.id }).toArray();
+      rows.push({
+        goal,
+        // The newest version, which may only start later.
+        schedule: versions.find((v) => !v.deletedAt && v.effectiveTo === null),
+        paused: pauses.some((p) => !p.deletedAt && (!p.endsOn || p.endsOn >= today)),
+      });
+    }
+    return rows;
+  }
+
+  /** Runs one change to a goal together with its audit event. */
+  async function changeGoal(
+    goalId: string,
+    action: string,
+    settings: TimeSettings,
+    now: Date,
+    work: (goal: Goal, today: PlannerDate) => Promise<unknown>,
+  ) {
+    const tables = [db.goals, db.schedules, db.pauses, db.events];
+    await db.transaction('rw', tables, async () => {
+      const goal = await db.goals.get(goalId);
+      if (!goal || goal.deletedAt) throw new Error('Goal not found');
+      const today = plannerDate(now, settings);
+      const result = await work(goal, today);
+      await audit(now, 'goal', goalId, today, action, goal, result);
+    });
+  }
+
+  const touch = (row: Meta, now: Date) => ({
+    version: row.version + 1,
+    updatedAt: now.toISOString(),
+  });
+
+  /** The title changes at once. A new target waits, so today and the past stay as they were. */
+  const editGoal = (
+    goalId: string,
+    edit: { title: string; target: number | null },
+    settings: TimeSettings,
+    now: Date,
+  ) =>
+    changeGoal(goalId, 'edit', settings, now, async (goal, today) => {
+      const title = edit.title.trim();
+      if (!title || title.length > 100) throw new Error('Title needs 1 to 100 characters');
+      await db.goals.update(goalId, { title, ...touch(goal, now) });
+      const current = (await db.schedules.where({ goalId }).toArray()).find(
+        (v) => !v.deletedAt && v.effectiveTo === null,
+      );
+      if (!current || edit.target === current.target) return { title };
+      if (current.target === null || !(edit.target && edit.target > 0)) {
+        throw new Error('Target must be above zero');
+      }
+      const type = current.cadence.type;
+      const from = editStartsOn(today, type, settings.weekStartsOn);
+      if (current.effectiveFrom >= from) {
+        // A change that has not started yet can simply be replaced.
+        await db.schedules.update(current.id, { target: edit.target, ...touch(current, now) });
+      } else {
+        await db.schedules.update(current.id, {
+          effectiveTo: addDays(from, -1),
+          ...touch(current, now),
+        });
+        await db.schedules.add({
+          ...current,
+          ...meta(now),
+          effectiveFrom: from,
+          target: edit.target,
+        });
+      }
+      return { title, target: edit.target, from };
+    });
+
+  /** A pause starts tomorrow, because it cannot protect a day already under way. */
+  const setPaused = (goalId: string, paused: boolean, settings: TimeSettings, now: Date) =>
+    changeGoal(goalId, paused ? 'pause' : 'resume', settings, now, async (_goal, today) => {
+      const open = (await db.pauses.where({ goalId }).toArray()).filter(
+        (p) => !p.deletedAt && (!p.endsOn || p.endsOn >= today),
+      );
+      if (paused && open.length === 0) {
+        await db.pauses.add({
+          ...meta(now),
+          goalId,
+          startsOn: addDays(today, 1),
+          endsOn: null,
+          approvedAt: now.toISOString(),
+        });
+      }
+      if (!paused) {
+        for (const pause of open) {
+          const change =
+            pause.startsOn >= today
+              ? { deletedAt: now.toISOString() }
+              : { endsOn: addDays(today, -1) };
+          await db.pauses.update(pause.id, { ...change, ...touch(pause, now) });
+        }
+      }
+      return { paused };
+    });
+
+  const archiveGoal = (goalId: string, settings: TimeSettings, now: Date) =>
+    changeGoal(goalId, 'archive', settings, now, async (goal, today) => {
+      await db.goals.update(goalId, { archivedOn: today, ...touch(goal, now) });
+      return { archivedOn: today };
+    });
+
+  /** Hides the goal. Its records are kept. */
+  const deleteGoal = (goalId: string, settings: TimeSettings, now: Date) =>
+    changeGoal(goalId, 'delete', settings, now, async (goal) => {
+      await db.goals.update(goalId, { deletedAt: now.toISOString(), ...touch(goal, now) });
+      return null;
+    });
+
+  return {
+    createGoal,
+    listGoals,
+    recordLog,
+    loadHistory,
+    loadDay,
+    loadManaged,
+    editGoal,
+    setPaused,
+    archiveGoal,
+    deleteGoal,
+  };
 }
