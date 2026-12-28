@@ -66,6 +66,18 @@ the-planner-2027/
 
 Keep frontend and backend as separate packages initially. Do not add a complex workspace or a shared package until there is a demonstrated need.
 
+## Run the frontend
+
+Needs Node.js 22.12 or newer (an Active LTS release is recommended).
+
+```bash
+cd frontend
+npm ci          # install the exact locked versions
+npm run dev     # start the development server
+```
+
+Checks: `npm run lint`, `npm run format:check`, `npm test`, `npm run build`.
+
 ## Current status
 
 - [x] Product and technical foundation selected

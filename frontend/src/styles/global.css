@@ -1,0 +1,10 @@
+/* Colour and type tokens are added once a visual direction is chosen. */
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+}
