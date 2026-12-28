@@ -6,13 +6,13 @@ Phases are ordered by dependency, not by calendar deadline. Each phase has an ap
 |---|---|---|---|
 | 0 | Product planning and architecture | Approved PRD, architecture, database plan, workflow | Product decisions |
 | 1 | Design system and UI shell | Original Special Neo-Brutalist responsive shell | Phase 0 |
-| 2 | Local-first core planner | Time engine, goals, logs, schedule and override rules, tasks, notes, export/restore, offline shell | Phase 1 |
+| 2 | Local-first core planner | Time engine, goals, logs, schedule and override rules, tasks, notes, export/restore, offline shell, basic installability | Phase 1 |
 | 3 | Streaks and achievements | Deterministic streak engine and badge collection | Phase 2 |
 | 4 | Calendar and special days | Calendar screens, special-day creation and conflict resolution | Phases 2–3 |
 | 5 | Analytics | Daily/weekly/monthly/yearly analytics | Phases 2–4 |
 | 6 | Custom backend and authentication | Express API, PostgreSQL, user accounts | Phase 0; Phases 1–5 stable |
 | 7 | Multi-device synchronization | Retry-safe sync, conflict handling, account data merge | Phase 6 |
-| 8 | PWA polish, reminders, animation | Install experience, notifications fallback, polished motion | Phases 2–7 as relevant |
+| 8 | PWA polish, reminders, animation | Install-experience polish, notifications fallback, polished motion | Phases 2–7 as relevant |
 | 9 | Testing and launch | Security, accessibility, regression, backup/restore, release | All previous phases |
 
 ## January 2, 2027 checkpoint
@@ -24,8 +24,8 @@ A first usable offline planner, delivered inside Phase 2 (steps 1–4). It is no
 | December 29 | Documents, `frontend/` setup, visual directions | Approve documents; pick a direction |
 | December 30 | Tokens, both themes, responsive shell | Approve Phase 1 |
 | December 31 | Time engine, schedule rules with tests, local database | Review rules and tests |
-| January 1 | Goals, four tracking modes, logs, pauses, rest days, Today | Test on a phone |
-| January 2 | Export and restore, offline shell, fixes, release check, publish | Accept or hold |
+| January 1 | Goals, four tracking modes, logs, pauses, rest days, Today; first Vercel deployment | Test on a phone |
+| January 2 | Export and restore, offline shell, installability, fixes, release check, publish | Accept or hold |
 
 If a check fails, the date or scope moves; the check stays. Decorative motion is cut first, and any further cut needs approval.
 
@@ -67,7 +67,10 @@ If a check fails, the date or scope moves; the check stays. Decorative motion is
 - [ ] Tasks and daily notes work.
 - [ ] User can export local data and restore it on a clean install.
 - [ ] Persistent storage is requested and refusal is handled.
-- [ ] Cached PWA shell launches offline after first successful load/install.
+- [ ] Web app manifest is valid, with app icons (192×192, 512×512, maskable) and `standalone` display.
+- [ ] The app can be installed or added to the Home Screen on an Android phone.
+- [ ] The installed app opens standalone, without the browser address bar.
+- [ ] Cached PWA shell launches offline after first successful load/install, with local data intact.
 - [ ] Offline UI clearly indicates current connectivity and local persistence.
 
 ## Phase 3 acceptance checklist
@@ -115,7 +118,7 @@ If a check fails, the date or scope moves; the check stays. Decorative motion is
 
 ## Phase 8 acceptance checklist
 
-- [ ] PWA install flow works on tested supported browsers.
+- [ ] The polished install experience works on tested supported browsers beyond the Android baseline from Phase 2.
 - [ ] Service-worker updates do not discard pending local writes.
 - [ ] Notifications are permission-based and have in-app fallback.
 - [ ] Reduced-motion mode is tested.

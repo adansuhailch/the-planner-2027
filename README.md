@@ -27,7 +27,7 @@ The user has approved the technology stack below. Changing it needs approval.
 | ORM and migrations | Prisma ORM 7 (pinned; no automatic upgrades) |
 | Offline storage | IndexedDB through Dexie |
 | API | Versioned REST API (`/api/v1`) |
-| PWA | Vite PWA tooling / service worker, introduced with the offline foundation and polished later |
+| PWA | Vite PWA tooling / service worker, basic installability and offline launch in Phase 2, polished in Phase 8 |
 | Styling | Custom CSS variables + CSS Modules |
 | Icons | Lucide React |
 | Charts | Recharts (analytics phase) |
