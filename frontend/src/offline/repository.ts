@@ -9,7 +9,9 @@ const LOG_NAMESPACE = '6f9a4a4e-1d0b-4f55-9a1e-2c7b6f0d2027';
 export type NewGoal = {
   title: string;
   trackingMode: TrackingMode;
-  categoryId?: string;
+  category?: string;
+  icon?: string;
+  colorToken?: string;
   cadence: Cadence;
   target?: number;
   unit?: string;
@@ -71,6 +73,22 @@ export function createRepository(db: PlannerDb) {
       occurredAt: now.toISOString(),
     });
 
+  /** Finds a category by name, ignoring capitals, or creates it. */
+  async function categoryFor(name: string | undefined, now: Date) {
+    const clean = name?.trim().slice(0, 50);
+    if (!clean) return null;
+    const found = await db.categories
+      .filter((c) => !c.deletedAt && c.name.toLowerCase() === clean.toLowerCase())
+      .first();
+    if (found) return found.id;
+    const category = { ...meta(now), name: clean, icon: null, colorToken: null };
+    await db.categories.add(category);
+    return category.id;
+  }
+
+  const categoryName = async (id: string | null) =>
+    id ? (await db.categories.get(id))?.name : undefined;
+
   async function createGoal(input: NewGoal, settings: TimeSettings, now: Date) {
     validate(input);
     const today = plannerDate(now, settings);
@@ -78,7 +96,9 @@ export function createRepository(db: PlannerDb) {
       ...meta(now),
       title: input.title.trim(),
       trackingMode: input.trackingMode,
-      categoryId: input.categoryId ?? null,
+      categoryId: null,
+      icon: input.icon,
+      colorToken: input.colorToken,
       startsOn: today,
       endsOn: null,
       archivedOn: null,
@@ -86,8 +106,9 @@ export function createRepository(db: PlannerDb) {
     // One transaction: everything is saved, or nothing is.
     await db.transaction(
       'rw',
-      [db.goals, db.schedules, db.checklistTemplates, db.events],
+      [db.goals, db.schedules, db.checklistTemplates, db.events, db.categories],
       async () => {
+        goal.categoryId = await categoryFor(input.category, now);
         await db.goals.add(goal);
         await db.schedules.add({
           ...meta(now),
@@ -265,6 +286,7 @@ export function createRepository(db: PlannerDb) {
       const templates = await db.checklistTemplates.where({ goalId: goal.id }).sortBy('sortOrder');
       rows.push({
         goal,
+        category: await categoryName(goal.categoryId),
         state,
         period: periodState(history, date, today, settings),
         target: schedule?.target ?? null,
@@ -290,6 +312,7 @@ export function createRepository(db: PlannerDb) {
       const pauses = await db.pauses.where({ goalId: goal.id }).toArray();
       rows.push({
         goal,
+        category: await categoryName(goal.categoryId),
         // The newest version, which may only start later.
         schedule: versions.find((v) => !v.deletedAt && v.effectiveTo === null),
         paused: pauses.some((p) => !p.deletedAt && (!p.endsOn || p.endsOn >= today)),
@@ -306,7 +329,7 @@ export function createRepository(db: PlannerDb) {
     now: Date,
     work: (goal: Goal, today: PlannerDate) => Promise<unknown>,
   ) {
-    const tables = [db.goals, db.schedules, db.pauses, db.events];
+    const tables = [db.goals, db.schedules, db.pauses, db.events, db.categories];
     await db.transaction('rw', tables, async () => {
       const goal = await db.goals.get(goalId);
       if (!goal || goal.deletedAt) throw new Error('Goal not found');
@@ -324,18 +347,30 @@ export function createRepository(db: PlannerDb) {
   /** The title changes at once. A new target waits, so today and the past stay as they were. */
   const editGoal = (
     goalId: string,
-    edit: { title: string; target: number | null },
+    edit: {
+      title: string;
+      target: number | null;
+      category?: string;
+      icon?: string;
+      colorToken?: string;
+    },
     settings: TimeSettings,
     now: Date,
   ) =>
     changeGoal(goalId, 'edit', settings, now, async (goal, today) => {
       const title = edit.title.trim();
       if (!title || title.length > 100) throw new Error('Title needs 1 to 100 characters');
-      await db.goals.update(goalId, { title, ...touch(goal, now) });
+      const { category, icon, colorToken } = edit;
+      const look = {
+        ...(category !== undefined && { categoryId: await categoryFor(category, now) }),
+        ...(icon && { icon }),
+        ...(colorToken && { colorToken }),
+      };
+      await db.goals.update(goalId, { title, ...look, ...touch(goal, now) });
       const current = (await db.schedules.where({ goalId }).toArray()).find(
         (v) => !v.deletedAt && v.effectiveTo === null,
       );
-      if (!current || edit.target === current.target) return { title };
+      if (!current || edit.target === current.target) return { title, ...look };
       if (current.target === null || !(edit.target && edit.target > 0)) {
         throw new Error('Target must be above zero');
       }
@@ -356,7 +391,7 @@ export function createRepository(db: PlannerDb) {
           target: edit.target,
         });
       }
-      return { title, target: edit.target, from };
+      return { title, ...look, target: edit.target, from };
     });
 
   /** A pause starts tomorrow, because it cannot protect a day already under way. */

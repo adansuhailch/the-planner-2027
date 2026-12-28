@@ -27,7 +27,14 @@ export function readGoalForm(data: FormData): { goal: NewGoal } | { error: FormE
     cadence = { type, times };
   }
 
-  const goal: NewGoal = { title, trackingMode, cadence };
+  const goal: NewGoal = {
+    title,
+    trackingMode,
+    cadence,
+    category: text('category'),
+    icon: text('icon') || undefined,
+    colorToken: text('colour') || undefined,
+  };
   if (trackingMode === 'quantity' || trackingMode === 'duration') {
     const target = Number(text('target'));
     if (!(target > 0)) return { error: 'target' };

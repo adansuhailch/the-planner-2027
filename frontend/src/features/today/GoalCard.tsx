@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
 import { messages } from '../../app/messages';
 import type { LogChange, createRepository } from '../../offline/repository';
+import { GoalBadge } from '../../components/GoalBadge';
 import styles from './TodayScreen.module.css';
 
 export type DayRow = Awaited<ReturnType<ReturnType<typeof createRepository>['loadDay']>>[number];
@@ -10,7 +11,7 @@ const text = messages.today;
 type Props = { row: DayRow; onChange: (change: LogChange) => void };
 
 export function GoalCard({ row, onChange }: Props) {
-  const { goal, state, period, target, unit, total, items } = row;
+  const { goal, category, state, period, target, unit, total, items } = row;
   // Durations are stored in seconds and shown in minutes.
   const scale = goal.trackingMode === 'duration' ? 60 : 1;
   const counted = goal.trackingMode === 'quantity' || goal.trackingMode === 'duration';
@@ -27,9 +28,11 @@ export function GoalCard({ row, onChange }: Props) {
   return (
     <li className={styles.card}>
       <div className={styles.row}>
+        <GoalBadge icon={goal.icon} colour={goal.colorToken} />
         <h2>{goal.title}</h2>
         <strong className={state === 'completed' ? styles.badge : undefined}>{status}</strong>
       </div>
+      {category && <p>{category}</p>}
       {period && (
         <p>{(period.type === 'monthly' ? text.month : text.week)(period.done, period.required)}</p>
       )}

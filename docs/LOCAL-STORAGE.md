@@ -19,7 +19,7 @@ The More screen downloads all tables, including the audit trail, as versioned JS
 
 ## Not built yet
 
-Changing how often a goal repeats, editing checklist items, restoring an archived goal, categories, time settings.
+Changing how often a goal repeats, editing checklist items, restoring an archived goal, time settings.
 
 The app uses the device's timezone, a midnight day start and Monday weeks.
 
@@ -30,3 +30,7 @@ The app uses the device's timezone, a midnight day start and Monday weeks.
 ## Rest days and past days
 
 Single rest days are planned on the More screen, for one goal or all, and only for a future date. The Today screen can show and correct any earlier date; goals appear from the day they were created.
+
+## Categories, icons and colours
+
+Each goal can have one category (typed by name), an icon and a colour. Renaming and deleting categories are not built.

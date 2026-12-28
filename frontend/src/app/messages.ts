@@ -91,6 +91,20 @@ export const messages = {
     saved: 'Rest day planned.',
     error: 'Choose a date after today, then try again.',
   },
+  look: {
+    category: 'Category (optional)',
+    icon: 'Icon',
+    colour: 'Colour',
+    icons: {
+      star: 'Star',
+      book: 'Book',
+      heart: 'Heart',
+      gym: 'Fitness',
+      code: 'Code',
+      moon: 'Moon',
+    },
+    colours: { orange: 'Orange', sky: 'Sky blue', green: 'Green', pink: 'Pink' },
+  },
   manage: {
     edit: 'Edit',
     title: 'Title',

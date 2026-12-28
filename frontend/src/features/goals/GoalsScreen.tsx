@@ -5,6 +5,7 @@ import { plannerDate } from '../../lib/time/dates';
 import type { Cadence } from '../../lib/time/types';
 import type { TrackingMode } from '../../offline/db';
 import { deviceSettings, repository } from '../../offline/planner';
+import { LookFields } from './LookFields';
 import { GoalItem, type ManagedGoal } from './GoalItem';
 import { readGoalForm } from './readGoalForm';
 import styles from './GoalsScreen.module.css';
@@ -56,6 +57,7 @@ export function GoalsScreen() {
           {text.title}
           <input name="title" maxLength={100} />
         </label>
+        <LookFields />
         <label>
           {text.mode}
           <select

@@ -10,6 +10,11 @@
   --color-on-pop: #101832;
   --color-shadow: #101832;
 
+  --goal-orange: #ff7a1a;
+  --goal-sky: #8fd3ff;
+  --goal-green: #7ddc9a;
+  --goal-pink: #ff9ecb;
+
   --font-display: 'Baloo 2', system-ui, sans-serif;
   --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --text-sm: 0.875rem;

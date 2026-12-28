@@ -103,6 +103,16 @@ describe('repository', () => {
     expect(await repo.loadDay('2027-01-03', settings)).toHaveLength(1);
   });
 
+  it('reuses a category and saves a goal’s look', async () => {
+    const { db, repo } = open();
+    const goal = await repo.createGoal({ ...reading, category: 'Study' }, settings, now);
+    await repo.createGoal({ ...reading, category: 'study ' }, settings, now);
+    expect(await db.categories.count()).toBe(1);
+    const edit = { title: 'Read', target: 16, category: '', icon: 'book', colorToken: 'sky' };
+    await repo.editGoal(goal.id, edit, settings, now);
+    expect(await db.goals.get(goal.id)).toMatchObject({ categoryId: null, icon: 'book' });
+  });
+
   it('rejects bad input and future dates without saving anything', async () => {
     const { db, repo } = open();
     await expect(repo.createGoal({ ...reading, title: ' ' }, settings, now)).rejects.toThrow();

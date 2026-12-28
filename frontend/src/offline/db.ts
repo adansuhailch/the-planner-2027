@@ -16,6 +16,8 @@ export type Goal = Meta & {
   title: string;
   trackingMode: TrackingMode;
   categoryId: string | null;
+  icon?: string; // optional: goals made earlier do not have these
+  colorToken?: string;
   startsOn: PlannerDate;
   endsOn: PlannerDate | null;
   archivedOn: PlannerDate | null;
