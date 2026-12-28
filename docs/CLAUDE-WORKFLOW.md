@@ -57,19 +57,31 @@ Then run the relevant checks and report the exact commands and real results. Giv
 
 ### Phase 1 — design system and responsive shell
 
-Claude may build design tokens, typography, layout primitives, navigation, and placeholder page shells only. No fake working goal buttons. Confirm mobile layouts before desktop polish. User approves the visual direction before Phase 2.
+First set up `frontend/` and present 2–3 original visual directions. After the user picks one, lock colour and type tokens for light and dark, then build layout primitives, navigation (Today, Goals, Calendar, Progress, More), and page shells. No fake working buttons; unbuilt screens are labelled as not yet available. User approves Phase 1 before Phase 2.
 
 ### Phase 2 — local planner foundation
 
-Start with the local Dexie schema and repository layer, then categories/goals, then logs, then dashboard. Add the minimum PWA shell caching needed to reopen the installed app offline. Keep the API and account features out of scope. Provide export/import early enough to protect local data.
+Work in this order:
+
+1. Time engine and schedule rules, with tests.
+2. Local Dexie schema and repository layer.
+3. Categories, goals, logs, progress entries, pauses, rest days, and the Today screen.
+4. Export, restore, persistent storage, and the offline shell.
+
+Steps 1–4 form the January 2 checkpoint. Then:
+
+5. Special-day override rules, tested without screens.
+6. Tasks and daily notes.
+
+Phase 2 is complete only after all six. Keep the API and account features out of scope.
 
 ### Phase 3 — streaks and achievements
 
-Implement the written rules with pure, testable calculation functions before adding animations. Test scheduled days, non-scheduled days, weekly goals, incomplete targets, historical edits, timezone boundaries, and duplicate badge unlocks. Animation comes after correctness.
+Build on the Phase 2 time engine. Implement the written rules with pure, testable calculation functions before adding animations. Test scheduled days, non-scheduled days, weekly goals, incomplete targets, historical edits, timezone boundaries, and duplicate badge unlocks. Animation comes after correctness.
 
 ### Phase 4 — calendar and special days
 
-Implement special-day overrides as separate records. Test that normal schedules are not mutated and that override expiry restores the normal schedule.
+Build calendar and special-day screens on the Phase 2 override rules, including conflict resolution. Test that normal schedules are not mutated and that override expiry restores the normal schedule.
 
 ### Phase 5 — analytics
 
@@ -77,7 +89,7 @@ Write metric definitions and tests first. Confirm that skipped, paused, unschedu
 
 ### Phase 6 — backend and accounts
 
-Set up Express, PostgreSQL, Prisma migrations, authentication, ownership authorization, validation, and API tests. Use a separate development/test database. Do not expose secrets or use local browser storage as an authentication vault.
+Set up Express, PostgreSQL, Prisma 7 migrations, authentication, ownership authorization, validation, and API tests. Use a separate development/test database. Do not expose secrets or use local browser storage as an authentication vault.
 
 ### Phase 7 — synchronization
 

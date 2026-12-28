@@ -7,7 +7,7 @@ These are official documentation starting points. Check the documentation for th
 - Node.js release schedule: https://github.com/nodejs/Release
 - Node.js supported releases: https://nodejs.org/en/about/previous-releases
 - Express 5 migration and behavior guide: https://expressjs.com/en/guide/migrating-5.html
-- Prisma ORM documentation: https://www.prisma.io/docs/orm
+- Prisma ORM 7 documentation: https://www.prisma.io/docs/orm/v7
 
 ## Frontend
 
@@ -17,6 +17,13 @@ These are official documentation starting points. Check the documentation for th
 - Dexie documentation: https://dexie.org/docs/
 - Lucide React: https://lucide.dev/guide/packages/lucide-react
 - Motion documentation: https://motion.dev/docs/react
+
+- Vitest: https://vitest.dev/guide/
+- Playwright (once full flows exist): https://playwright.dev/docs/intro
+
+## Hosting
+
+- Vercel documentation: https://vercel.com/docs
 
 ## Offline and PWA
 

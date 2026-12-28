@@ -17,21 +17,23 @@ The Planner is a mobile-first, offline-first personal planner for goals, habits,
 
 ## Technical foundation
 
-The user has confirmed **React, Express, PostgreSQL, and a new repository**. The remaining choices below are engineering recommendations in this Phase 0 proposal and can be revised before implementation.
+The user has approved the technology stack below. Changing it needs approval.
 
 | Layer | Proposed choice |
 |---|---|
 | Frontend | React + TypeScript + Vite |
 | Backend | Node.js + Express 5 + TypeScript |
 | Database | PostgreSQL |
-| ORM and migrations | Prisma ORM (use current stable version and its matching official docs) |
+| ORM and migrations | Prisma ORM 7 (pinned; no automatic upgrades) |
 | Offline storage | IndexedDB through Dexie |
 | API | Versioned REST API (`/api/v1`) |
 | PWA | Vite PWA tooling / service worker, introduced with the offline foundation and polished later |
 | Styling | Custom CSS variables + CSS Modules |
 | Icons | Lucide React |
 | Charts | Recharts (analytics phase) |
-| Animation | Motion for common UI transitions; add GSAP or Rive only for a specific justified sequence |
+| Animation | Motion; GSAP and Rive deferred until there is a demonstrated need |
+| Tooling and tests | npm, ESLint, Prettier, Vitest; Playwright once full flows exist |
+| Initial frontend hosting | Vercel (proposed) |
 
 Use an Active LTS Node.js release at implementation time. On 2026-12-29, Node.js 26 is listed as Active LTS. Check the official release schedule before setup: https://github.com/nodejs/Release
 
@@ -72,7 +74,7 @@ Keep frontend and backend as separate packages initially. Do not add a complex w
 - [x] Database plan drafted
 - [x] Claude implementation workflow drafted
 - [ ] User reviews and approves Phase 0
-- [ ] Create the GitHub repository
+- [x] Create the GitHub repository
 - [ ] Start Phase 1: design system and responsive UI shell
 
 ## Documents
@@ -85,5 +87,7 @@ Keep frontend and backend as separate packages initially. Do not add a complex w
 - [`docs/TECHNICAL-REFERENCES.md`](docs/TECHNICAL-REFERENCES.md)
 
 ## Important scope note
+
+The target for a first usable offline planner is January 2, 2027. That build is a Phase 2 checkpoint, not version 1.0; see PRD section 4.1.1.
 
 The Planner 2027 is a product name and first-year edition, not a hard-coded end date. The data model must support future calendar years without requiring a new application or deleting historical records.

@@ -22,12 +22,14 @@ You are contributing to an existing product plan. The user is learning software 
 - Use accessible semantic HTML, keyboard focus states, labels, and reduced-motion support.
 - Keep the mobile experience first-class. Test narrow screens as well as desktop.
 - Add dependencies only when needed. Explain the purpose and trade-off of each new package.
+- Never upgrade dependencies automatically. Use Prisma ORM 7; a major upgrade needs approval.
 - Never commit `.env`, database passwords, API secrets, session secrets, private keys, or user data. Keep `.env.example` with safe placeholders.
 - Validate all untrusted API input on the backend. Frontend validation improves UX but is not a security boundary.
 - Every user-owned record must be authorized by the authenticated user on the server. Never trust a client-supplied `userId`.
 - Use database migrations. Never tell the user to delete production data or reset a database as a casual fix.
 - Preserve user data. Destructive schema or sync changes require a migration and a backup/rollback explanation.
-- Store a user's calendar-day activity using their local date and IANA timezone. Do not derive a habit date from UTC alone.
+- Store instants in UTC and activity by planner date, using the user's IANA timezone and day-start boundary. Do not derive a habit date from UTC alone.
+- Keep schedules, pauses, rest days, and targets as dated history, and record corrections in the audit trail.
 - Streak counts must be derived from qualifying activity records and schedule rules. Never maintain a naked counter as the source of truth.
 - Offline writes must be saved locally before network synchronization is attempted.
 - Sync operations must be idempotent and use record versions/conflict handling. Do not assume `updatedAt` alone solves multi-device conflicts.
@@ -40,6 +42,9 @@ The visual direction is **Special Neo-Brutalism**: bold type, deliberate asymmet
 
 - Establish design tokens before building individual screens.
 - Use consistent spacing, border, shadow, radius, typography, and color tokens.
+- Support light and dark themes.
+- Keep interface text out of components so the app can be localized later.
+- Use the approved Snitch screenshots only as a reference for visual energy (PRD section 6). Never reuse its branding, layouts, or assets.
 - Do not use gradients, glassmorphism, decorative blobs, or motion just to fill space.
 - Animation must communicate state, feedback, or achievement. It must not delay ordinary tasks.
 - Respect `prefers-reduced-motion`; provide a reduced-motion experience.
