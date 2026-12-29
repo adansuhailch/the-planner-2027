@@ -1,5 +1,6 @@
 import { v4 as uuid, v5 as uuidFrom } from 'uuid';
 import { addDays, plannerDate } from '../lib/time/dates';
+import { specialOn } from '../lib/time/overrides';
 import { dayState, editStartsOn, periodState, scheduleOn } from '../lib/time/goalState';
 import type { Cadence, GoalHistory, PlannerDate, TimeSettings } from '../lib/time/types';
 import type { Goal, GoalLog, Meta, PlannerDb, TrackingMode } from './db';
@@ -147,6 +148,11 @@ export function createRepository(db: PlannerDb) {
   ) {
     if (change.type === 'add' && !(change.value > 0)) throw new Error('Amount must be above zero');
     const tables = [
+      db.pauses,
+      db.restDays,
+      db.specialDays,
+      db.overrides,
+      db.resolutions,
       db.goals,
       db.schedules,
       db.checklistTemplates,
@@ -199,6 +205,11 @@ export function createRepository(db: PlannerDb) {
           })),
         );
       }
+
+      const history = await loadHistory(goalId);
+      const special = specialOn(history, date, settings).override;
+      const normal = scheduleOn(history, date)?.target ?? null;
+      log.targetSnapshot = special?.target ?? normal;
 
       const time = now.toISOString();
       if (change.type === 'done') {
@@ -259,7 +270,16 @@ export function createRepository(db: PlannerDb) {
     const rests = await db.restDays
       .filter((r) => r.goalId === null || r.goalId === goalId)
       .toArray();
+    const overrides = [];
+    for (const change of alive(await db.overrides.where({ goalId }).toArray())) {
+      const day = await db.specialDays.get(change.specialDayId);
+      if (!day || day.deletedAt) continue;
+      overrides.push({ ...change, startsOn: day.startsOn, endsOn: day.endsOn, name: day.name });
+    }
+    const picks = alive(await db.resolutions.where({ goalId }).toArray());
     return {
+      overrides,
+      resolutions: Object.fromEntries(picks.map((p) => [p.localDate, p.overrideId])),
       startsOn: goal.startsOn,
       endsOn: goal.endsOn,
       archivedOn: goal.archivedOn,
@@ -290,12 +310,20 @@ export function createRepository(db: PlannerDb) {
       const entries = await db.entries.where({ goalLogId: logId }).toArray();
       const ticked = await db.logItems.where({ goalLogId: logId }).toArray();
       const templates = await db.checklistTemplates.where({ goalId: goal.id }).sortBy('sortOrder');
+      const special = specialOn(history, date, settings);
       rows.push({
         goal,
         category: await categoryName(goal.categoryId),
+        specialName: history.overrides?.find((o) => o.id === special.override?.id)?.name,
+        conflicts: special.conflicts.map((c) => ({
+          id: c.id,
+          name: history.overrides?.find((o) => o.id === c.id)?.name ?? '',
+          target: c.target,
+          active: c.active,
+        })),
         state,
         period: periodState(history, date, today, settings),
-        target: schedule?.target ?? null,
+        target: special.override?.target ?? schedule?.target ?? null,
         unit: schedule?.unit ?? null,
         total: entries.reduce((sum, e) => sum + (e.deletedAt ? 0 : e.value), 0),
         items: templates
@@ -492,7 +520,119 @@ export function createRepository(db: PlannerDb) {
   const listRests = (today: PlannerDate) =>
     db.restDays.filter((r) => !r.deletedAt && r.startsOn > today).sortBy('startsOn');
 
+  /** Re-judges saved days after a special day changes their target. */
+  async function rejudge(
+    goalId: string,
+    from: PlannerDate,
+    to: PlannerDate,
+    settings: TimeSettings,
+  ) {
+    const history = await loadHistory(goalId);
+    const logs = await db.logs
+      .where({ goalId })
+      .filter((l) => l.localDate >= from && l.localDate <= to)
+      .toArray();
+    for (const log of logs) {
+      const target =
+        specialOn(history, log.localDate, settings).override?.target ??
+        scheduleOn(history, log.localDate)?.target ??
+        null;
+      const entries = await db.entries.where({ goalLogId: log.id }).toArray();
+      const total = entries.reduce((sum, e) => sum + (e.deletedAt ? 0 : e.value), 0);
+      const items = await db.logItems.where({ goalLogId: log.id }).toArray();
+      const reached =
+        log.markedDoneAt !== null ||
+        (target !== null && total >= target) ||
+        (items.length > 0 && items.every((item) => item.completedAt !== null));
+      await db.logs.update(log.id, {
+        targetSnapshot: target,
+        status: reached ? 'completed' : log.skippedAt ? 'skipped' : 'open',
+        completedAt: reached ? (log.completedAt ?? log.updatedAt) : null,
+        version: log.version + 1,
+      });
+    }
+  }
+
+  /** Special days start today or later, so finished days are never rewritten. */
+  async function addSpecialDay(
+    input: {
+      name: string;
+      startsOn: PlannerDate;
+      endsOn: PlannerDate;
+      goalId: string;
+      active: boolean;
+      target: number | null;
+    },
+    settings: TimeSettings,
+    now: Date,
+  ) {
+    const name = input.name.trim().slice(0, 100);
+    const { startsOn, endsOn, goalId, active, target } = input;
+    if (!name || !(startsOn >= plannerDate(now, settings)) || !(endsOn >= startsOn)) {
+      throw new Error('Check the name and dates');
+    }
+    if (target !== null && !(target > 0)) throw new Error('Target must be above zero');
+    await db.transaction('rw', db.tables, async () => {
+      if (!(await db.goals.get(goalId))) throw new Error('Goal not found');
+      const day = { ...meta(now), name, startsOn, endsOn };
+      await db.specialDays.add(day);
+      const change = {
+        ...meta(now),
+        specialDayId: day.id,
+        goalId,
+        active,
+        target,
+        approvedAt: now.toISOString(),
+      };
+      await db.overrides.add(change);
+      await rejudge(goalId, startsOn, endsOn, settings);
+      await audit(now, 'specialDay', day.id, startsOn, 'create', null, { day, change });
+    });
+  }
+
+  /** Only a special day that has not started can be removed. */
+  async function removeSpecialDay(id: string, settings: TimeSettings, now: Date) {
+    await db.transaction('rw', db.tables, async () => {
+      const day = await db.specialDays.get(id);
+      if (!day || !(day.startsOn > plannerDate(now, settings))) throw new Error('Already started');
+      await db.specialDays.update(id, {
+        deletedAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+        version: day.version + 1,
+      });
+      await audit(now, 'specialDay', id, day.startsOn, 'delete', day, null);
+    });
+  }
+
+  async function resolveConflict(
+    goalId: string,
+    date: PlannerDate,
+    overrideId: string,
+    settings: TimeSettings,
+    now: Date,
+  ) {
+    await db.transaction('rw', db.tables, async () => {
+      await db.resolutions.put({
+        ...meta(now, `${goalId}:${date}`),
+        goalId,
+        localDate: date,
+        overrideId,
+      });
+      await rejudge(goalId, date, date, settings);
+      await audit(now, 'goal', goalId, date, 'resolveSpecialDay', null, { overrideId });
+    });
+  }
+
+  const listSpecialDays = async (today: PlannerDate) =>
+    (await db.specialDays.filter((d) => !d.deletedAt && d.endsOn >= today).toArray()).sort((a, b) =>
+      a.startsOn.localeCompare(b.startsOn),
+    );
+
   return {
+    addSpecialDay,
+    removeSpecialDay,
+    resolveConflict,
+    listSpecialDays,
     planRest,
     cancelRest,
     listRests,

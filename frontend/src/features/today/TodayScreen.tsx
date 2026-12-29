@@ -69,6 +69,15 @@ export function TodayScreen() {
     }
   }
 
+  async function resolve(goalId: string, overrideId: string) {
+    try {
+      await repository.resolveConflict(goalId, date, overrideId, deviceSettings(), new Date());
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }
+
   if (rows === undefined) return <p>{text.loading}</p>;
   if (rows === 'error') return <p role="alert">{text.error}</p>;
 
@@ -123,6 +132,7 @@ export function TodayScreen() {
             row={row}
             streak={streaks[row.goal.id]}
             onChange={(c) => change(row.goal.id, c)}
+            onResolve={(id) => resolve(row.goal.id, id)}
           />
         ))}
       </ul>

@@ -1,6 +1,25 @@
 /** All interface text lives here, so more languages can be added later. */
 export const messages = {
   appName: 'The Planner 2027',
+  special: {
+    heading: 'Special days',
+    intro:
+      'For exams, holidays and the like. Your normal goal does not change. To make a day easier, add it before that day starts.',
+    name: 'Name',
+    from: 'From',
+    to: 'To',
+    goal: 'Goal to change',
+    change: 'What changes',
+    changes: { target: 'A different target', off: 'Leave the goal out', on: 'Include the goal' },
+    target: 'Target for these days (minutes for time goals)',
+    add: 'Add special day',
+    saved: 'Special day added.',
+    remove: 'Remove',
+    error: 'Check the name, dates and target. A special day cannot start in the past.',
+    active: (name: string) => `Special day: ${name}`,
+    clash: 'Two special days disagree. Choose one, or the normal plan applies.',
+    use: (name: string) => `Use ${name}`,
+  },
   tasks: {
     heading: 'Tasks',
     none: 'No tasks for this day.',

@@ -1,4 +1,5 @@
 import { addDays, periodOf, plannerDate, weekdayOf } from './dates';
+import { specialOn } from './overrides';
 import type { Break, GoalHistory, PlannerDate, ScheduleVersion, TimeSettings } from './types';
 
 export type DayState =
@@ -43,7 +44,10 @@ export function dayState(
 
   const cadence = scheduleOn(goal, date)?.cadence;
   if (!cadence) return 'notScheduled';
-  if (cadence.type === 'weekdays' && !cadence.weekdays.includes(weekdayOf(date))) {
+  const special = specialOn(goal, date, settings).override;
+  if (special && !special.active) return 'notScheduled';
+  // A special day can bring a goal onto a weekday it would normally miss.
+  if (!special && cadence.type === 'weekdays' && !cadence.weekdays.includes(weekdayOf(date))) {
     return 'notScheduled';
   }
   if (goal.completed.has(date)) return 'completed';

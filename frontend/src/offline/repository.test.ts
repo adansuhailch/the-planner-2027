@@ -125,6 +125,31 @@ describe('repository', () => {
     expect((await repo.loadDay('2027-01-04', settings))[0]?.period).toBeNull();
   });
 
+  it('applies a special day, flags a clash and keeps the normal goal', async () => {
+    const { repo } = open();
+    const goal = await repo.createGoal(reading, settings, now);
+    const exam = { startsOn: '2027-01-03', endsOn: '2027-01-03', goalId: goal.id, active: true };
+    const day = async () => (await repo.loadDay('2027-01-03', settings))[0]!;
+
+    await repo.addSpecialDay({ ...exam, name: 'Exam', target: 5 }, settings, now);
+    expect(await day()).toMatchObject({ target: 5, specialName: 'Exam' });
+    await repo.addSpecialDay({ ...exam, name: 'Trip', target: 8 }, settings, now);
+    const clash = await day();
+    expect(clash.target).toBe(16);
+    expect(clash.conflicts).toHaveLength(2);
+    await repo.resolveConflict(goal.id, '2027-01-03', clash.conflicts[0]!.id, settings, now);
+    expect((await day()).conflicts).toHaveLength(0);
+    expect((await repo.loadDay('2027-01-04', settings))[0]?.target).toBe(16);
+  });
+
+  it('ignores a same-day attempt to make today easier', async () => {
+    const { repo } = open();
+    const goal = await repo.createGoal(reading, settings, now);
+    const input = { name: 'Late', startsOn: today, endsOn: today, goalId: goal.id };
+    await repo.addSpecialDay({ ...input, active: false, target: null }, settings, now);
+    expect(await repo.loadDay(today, settings)).toHaveLength(1);
+  });
+
   it('rejects bad input and future dates without saving anything', async () => {
     const { db, repo } = open();
     await expect(repo.createGoal({ ...reading, title: ' ' }, settings, now)).rejects.toThrow();

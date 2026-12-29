@@ -4,6 +4,7 @@ import { PageShell } from '../components/PageShell';
 import { CalendarScreen } from '../features/calendar/CalendarScreen';
 import { GoalsScreen } from '../features/goals/GoalsScreen';
 import { ProgressScreen } from '../features/progress/ProgressScreen';
+import { SpecialDays } from '../features/more/SpecialDays';
 import { RestDays } from '../features/more/RestDays';
 import { BackupPanel } from '../features/more/BackupPanel';
 import { TodayScreen } from '../features/today/TodayScreen';
@@ -45,6 +46,7 @@ export function App() {
                     <ProgressScreen />
                   ) : path === '/more' ? (
                     <>
+                      <SpecialDays />
                       <RestDays />
                       <BackupPanel />
                     </>

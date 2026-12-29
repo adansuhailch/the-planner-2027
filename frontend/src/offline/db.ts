@@ -84,7 +84,20 @@ export type Task = Meta & {
 };
 export type DailyNote = Meta & { content: string }; // id is the date
 
+export type SpecialDay = Meta & { name: string; startsOn: PlannerDate; endsOn: PlannerDate };
+export type SpecialChange = Meta & {
+  specialDayId: string;
+  goalId: string;
+  active: boolean;
+  target: number | null;
+  approvedAt: string;
+};
+export type Resolution = Meta & { goalId: string; localDate: PlannerDate; overrideId: string };
+
 export type PlannerDb = Dexie & {
+  specialDays: EntityTable<SpecialDay, 'id'>;
+  overrides: EntityTable<SpecialChange, 'id'>;
+  resolutions: EntityTable<Resolution, 'id'>;
   tasks: EntityTable<Task, 'id'>;
   notes: EntityTable<DailyNote, 'id'>;
   achievements: EntityTable<Achievement, 'id'>;
@@ -119,5 +132,6 @@ export function createDb(name = 'the-planner'): PlannerDb {
   });
   db.version(2).stores({ achievements: 'id' }); // existing data is kept
   db.version(3).stores({ tasks: 'id', notes: 'id' });
+  db.version(4).stores({ specialDays: 'id', overrides: 'id, goalId', resolutions: 'id, goalId' });
   return db;
 }

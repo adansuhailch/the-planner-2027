@@ -8,9 +8,14 @@ export type DayRow = Awaited<ReturnType<ReturnType<typeof createRepository>['loa
 
 const text = messages.today;
 
-type Props = { row: DayRow; streak?: string; onChange: (change: LogChange) => void };
+type Props = {
+  row: DayRow;
+  streak?: string;
+  onResolve: (overrideId: string) => void;
+  onChange: (change: LogChange) => void;
+};
 
-export function GoalCard({ row, streak, onChange }: Props) {
+export function GoalCard({ row, streak, onChange, onResolve }: Props) {
   const { goal, category, state, period, target, unit, total, items } = row;
   // Durations are stored in seconds and shown in minutes.
   const scale = goal.trackingMode === 'duration' ? 60 : 1;
@@ -33,6 +38,18 @@ export function GoalCard({ row, streak, onChange }: Props) {
         <strong className={state === 'completed' ? styles.badge : undefined}>{status}</strong>
       </div>
       {category && <p>{category}</p>}
+      {row.specialName && <p>{messages.special.active(row.specialName)}</p>}
+      {row.conflicts.length > 0 && (
+        <div className={styles.row} role="group">
+          <p>{messages.special.clash}</p>
+          {row.conflicts.map((option) => (
+            <button key={option.id} onClick={() => onResolve(option.id)}>
+              {messages.special.use(option.name)}
+              {option.target !== null && ` (${option.target / scale})`}
+            </button>
+          ))}
+        </div>
+      )}
       {streak && <p>{messages.streaks.card(streak)}</p>}
       {period && (
         <p>{(period.type === 'monthly' ? text.month : text.week)(period.done, period.required)}</p>

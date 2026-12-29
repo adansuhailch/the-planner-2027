@@ -56,3 +56,9 @@ Day, week, month and year reports with the PRD FR-10 formulas: completion rate, 
 ## Tasks and daily notes
 
 Schema version 3. Both are on the Today screen and included in backups. An unfinished task stays on today's list after its due date. Task time is stored as local clock time. Note text is left out of the audit trail. Not built: special-day links, reminders and task completion in analytics.
+
+## Special days
+
+Schema version 4. A named date range changes one goal: a different target, leave it out, or include it. It starts today or later; making a day easier only counts if added before that day. Clashes are chosen on the Today screen, otherwise the normal plan applies. Only unstarted special days can be removed. Weekly and monthly goals count an excluded day as unavailable.
+
+Not built: several goal changes under one name, preferred time, linked tasks, editing a special day, and special-day marks on the calendar.

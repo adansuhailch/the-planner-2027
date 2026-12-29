@@ -1,3 +1,5 @@
+import type { Override } from './overrides';
+
 /** A calendar date written as 'YYYY-MM-DD'. These strings sort in date order. */
 export type PlannerDate = string;
 
@@ -16,6 +18,7 @@ export type ScheduleVersion = {
   effectiveFrom: PlannerDate;
   effectiveTo: PlannerDate | null;
   cadence: Cadence;
+  target?: number | null;
 };
 
 /** A pause or a rest day. `approvedAt` is a UTC instant. */
@@ -30,4 +33,6 @@ export type GoalHistory = {
   restDays: Break[]; // this goal's rest days and the global ones
   completed: ReadonlySet<PlannerDate>;
   skipped: ReadonlySet<PlannerDate>;
+  overrides?: Override[];
+  resolutions?: Record<PlannerDate, string>; // chosen override when two clash
 };

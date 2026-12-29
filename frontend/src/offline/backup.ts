@@ -19,6 +19,9 @@ const tables = {
   achievements: 'unlockedAt:s',
   tasks: 'title:s priority:s version:n',
   notes: 'content:s version:n',
+  specialDays: 'name:s startsOn:s endsOn:s',
+  overrides: 'specialDayId:s goalId:s approvedAt:s',
+  resolutions: 'goalId:s localDate:s overrideId:s',
 } as const;
 
 type TableName = keyof typeof tables;
@@ -47,7 +50,13 @@ export function readBackup(text: string): Backup {
   const types = { s: 'string', n: 'number', o: 'object' } as const;
   for (const name of names) {
     // Older backups do not have the newer tables.
-    if (['achievements', 'tasks', 'notes'].includes(name) && file.data) file.data[name] ??= [];
+    if (
+      ['achievements', 'tasks', 'notes', 'specialDays', 'overrides', 'resolutions'].includes(
+        name,
+      ) &&
+      file.data
+    )
+      file.data[name] ??= [];
     const rows = file.data?.[name];
     if (!Array.isArray(rows)) throw new Error(`Missing table ${name}`);
     for (const row of rows) {
