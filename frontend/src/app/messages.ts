@@ -1,6 +1,25 @@
 /** All interface text lives here, so more languages can be added later. */
 export const messages = {
   appName: 'The Planner 2027',
+  calendar: {
+    previous: 'Previous month',
+    next: 'Next month',
+    thisMonth: 'This month',
+    rest: 'Rest',
+    key: 'A number such as 2/3 means 2 of 3 daily goals done. +1 is a weekly or monthly goal.',
+    none: 'No goals on this day.',
+    open: 'Open this day to change it',
+    states: {
+      completed: 'Done',
+      skipped: 'Skipped',
+      missed: 'Missed',
+      pending: 'To do',
+      paused: 'Paused',
+      rest: 'Rest day',
+    },
+    loading: 'Loading your calendar.',
+    error: 'Your calendar could not be loaded. Reload the page to try again.',
+  },
   streaks: {
     overall: 'Consistency streak',
     best: (n: string) => `Best: ${n}`,

@@ -44,3 +44,7 @@ How often a goal repeats can be changed. It starts with the next day, week or mo
 Moved ahead of the rest of Phase 2 with the user's approval. Streaks are rebuilt from history. Badges are stored (schema version 2) and never removed. All goals count towards the consistency streak.
 
 Not built: choosing which goals count, special days, and remembering past timezone changes. A goal that changes between daily, weekly and monthly starts its own streak afresh.
+
+## Calendar (Phase 4, first part)
+
+A month view built from history, with each day's goals and a link to correct past days. Deleted goals are not shown. Special days are not built.

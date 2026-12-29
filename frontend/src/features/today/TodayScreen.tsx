@@ -1,5 +1,6 @@
 import { liveQuery } from 'dexie';
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import { messages } from '../../app/messages';
 import { plannerDate } from '../../lib/time/dates';
 import { loadProgress, unlockBadges } from '../../offline/progress';
@@ -13,7 +14,10 @@ const currentDate = () => plannerDate(new Date(), deviceSettings());
 
 export function TodayScreen() {
   const [today, setToday] = useState(currentDate);
-  const [picked, setPicked] = useState('');
+  const [picked, setPicked] = useState(
+    // The calendar can ask for a particular day.
+    (useLocation().state as { date?: string } | null)?.date ?? '',
+  );
   const date = picked && picked < today ? picked : today;
   const [rows, setRows] = useState<DayRow[] | 'error'>();
   const [failed, setFailed] = useState(false);
