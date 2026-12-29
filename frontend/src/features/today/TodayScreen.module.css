@@ -97,22 +97,6 @@
   border-radius: var(--radius);
 }
 
-.award {
-  padding: var(--space-3);
-  color: var(--color-on-pop);
-  background: var(--color-pop);
-  border: var(--border);
-  border-radius: var(--radius);
-  animation: stamp 0.3s ease-out;
-}
-
-@keyframes stamp {
-  from {
-    scale: 1.15;
-    rotate: -3deg;
-  }
-}
-
 .card textarea,
 .card select {
   padding: var(--space-2);

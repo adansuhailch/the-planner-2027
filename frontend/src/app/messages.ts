@@ -84,6 +84,13 @@ export const messages = {
     loading: 'Loading your calendar.',
     error: 'Your calendar could not be loaded. Reload the page to try again.',
   },
+  party: {
+    streak: (days: number) => (days === 1 ? 'Streak started!' : `${days}-day streak!`),
+    streakNote: 'Today is stamped. Come back tomorrow to add another.',
+    badge: (name: string) => `New badge: ${name}!`,
+    badgeNote: 'It is yours for good. Find it on the Progress tab.',
+    close: 'Continue',
+  },
   streaks: {
     overall: 'Consistency streak',
     best: (n: string) => `Best: ${n}`,

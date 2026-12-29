@@ -62,3 +62,7 @@ Schema version 3. Both are on the Today screen and included in backups. An unfin
 Schema version 4. A named date range changes one goal: a different target, leave it out, or include it. It starts today or later; making a day easier only counts if added before that day. Clashes are chosen on the Today screen, otherwise the normal plan applies. Only unstarted special days can be removed. Weekly and monthly goals count an excluded day as unavailable.
 
 Not built: several goal changes under one name, preferred time, linked tasks, editing a special day, and special-day marks on the calendar.
+
+## Celebrations
+
+A skippable full-screen reward appears after a streak grows or a badge unlocks, built with Motion and original stamp art. With reduced motion on, it shows without movement. No sound.

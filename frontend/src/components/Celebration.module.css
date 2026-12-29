@@ -1,0 +1,84 @@
+.dialog {
+  width: min(24rem, calc(100vw - 2rem));
+  overflow: hidden;
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.dialog::backdrop {
+  background: rgb(16 24 50 / 75%);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 11rem;
+}
+
+.piece {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-ink);
+}
+
+.stamp,
+.badge {
+  display: grid;
+  place-items: center;
+  width: 8.5rem;
+  height: 8.5rem;
+  font-family: var(--font-display);
+  font-size: 4rem;
+  color: var(--color-on-pop);
+  background: var(--color-pop);
+  border: 5px solid var(--color-ink);
+  outline: 3px dashed var(--color-ink);
+  outline-offset: 7px;
+}
+
+.stamp {
+  border-radius: 50%;
+}
+
+.badge {
+  border-radius: var(--radius);
+}
+
+.week {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.filled,
+.hollow {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: var(--border);
+  border-radius: 50%;
+}
+
+.filled {
+  background: var(--color-pop);
+}
+
+.button {
+  width: 100%;
+  min-height: 3rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-on-hero);
+  background: var(--color-hero);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}

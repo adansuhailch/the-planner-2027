@@ -1,5 +1,5 @@
 import { liveQuery } from 'dexie';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { messages } from '../../app/messages';
 import { plannerDate } from '../../lib/time/dates';
@@ -9,6 +9,7 @@ import type { LogChange } from '../../offline/repository';
 import { GoalCard, type DayRow } from './GoalCard';
 import { Note } from './Note';
 import { Tasks } from './Tasks';
+import { Celebration, type Party } from '../../components/Celebration';
 import styles from './TodayScreen.module.css';
 
 const text = messages.today;
@@ -37,12 +38,15 @@ export function TodayScreen() {
   }, [date, today]);
 
   const [streaks, setStreaks] = useState<Record<string, string>>({});
-  const [badge, setBadge] = useState('');
+  const [parties, setParties] = useState<Party[]>([]);
+  const overall = useRef<number>(undefined); // streak before the latest change
+  const celebrated = useRef(''); // so undo and redo does not replay it
 
   // Recounted whenever today's records change. Saving never waits for this.
   useEffect(() => {
     const query = liveQuery(() => loadProgress(db, repository, deviceSettings(), new Date()));
-    const subscription = query.subscribe(({ goals }) => {
+    const subscription = query.subscribe(({ goals, overall: current }) => {
+      overall.current = current.current;
       setStreaks(
         Object.fromEntries(
           goals.map(({ goal, streak }) => [
@@ -55,15 +59,33 @@ export function TodayScreen() {
     return () => subscription.unsubscribe();
   }, [today]);
 
+  // Runs after saving, so a problem here never loses or delays the record.
+  async function celebrate(before: number | undefined) {
+    try {
+      const fresh = await unlockBadges(db, repository, deviceSettings(), new Date());
+      const progress = await loadProgress(db, repository, deviceSettings(), new Date());
+      const next: Party[] = [];
+      const days = progress.overall.current;
+      if (date === today && before !== undefined && days > before && celebrated.current !== date) {
+        celebrated.current = date;
+        next.push({ kind: 'streak', days });
+      }
+      for (const id of fresh) {
+        const key = id.split(':')[0] as keyof typeof messages.streaks.names;
+        next.push({ kind: 'badge', name: messages.streaks.names[key][0]! });
+      }
+      if (next.length) setParties((queue) => [...queue, ...next]);
+    } catch {
+      // Badges are worked out again when Progress is opened.
+    }
+  }
+
   async function change(goalId: string, logChange: LogChange) {
     try {
+      const before = overall.current;
       await repository.recordLog(goalId, date, logChange, deviceSettings(), new Date());
       setFailed(false);
-      const [first] = await unlockBadges(db, repository, deviceSettings(), new Date());
-      if (first) {
-        const key = first.split(':')[0] as keyof typeof messages.streaks.names;
-        setBadge(messages.streaks.names[key][0]!);
-      }
+      void celebrate(before);
     } catch {
       setFailed(true);
     }
@@ -115,13 +137,12 @@ export function TodayScreen() {
           </div>
         </div>
       )}
-      {badge && (
-        <p role="status" className={styles.award}>
-          <strong>{messages.streaks.newBadge(badge)}</strong>{' '}
-          <button className={styles.picker} onClick={() => setBadge('')}>
-            {messages.streaks.close}
-          </button>
-        </p>
+      {parties[0] && (
+        <Celebration
+          key={JSON.stringify(parties[0])}
+          party={parties[0]}
+          onClose={() => setParties((queue) => queue.slice(1))}
+        />
       )}
       {failed && <p role="alert">{text.saveError}</p>}
       {rows.length === 0 && <p>{text.empty}</p>}
