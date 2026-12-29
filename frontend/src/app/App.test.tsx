@@ -16,6 +16,7 @@ describe('App shell', () => {
     if (path === '/goals') expect(html).toContain(messages.goalForm.submit);
     else if (path === '/') expect(html).toContain(messages.today.loading);
     else if (path === '/more') expect(html).toContain(messages.backup.export);
+    else if (path === '/progress') expect(html).toContain(messages.streaks.loading);
     else expect(html).toContain(messages.notAvailable);
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });

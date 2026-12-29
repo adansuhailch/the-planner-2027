@@ -2,7 +2,8 @@ import { liveQuery } from 'dexie';
 import { useEffect, useState } from 'react';
 import { messages } from '../../app/messages';
 import { plannerDate } from '../../lib/time/dates';
-import { deviceSettings, repository } from '../../offline/planner';
+import { loadProgress, unlockBadges } from '../../offline/progress';
+import { db, deviceSettings, repository } from '../../offline/planner';
 import type { LogChange } from '../../offline/repository';
 import { GoalCard, type DayRow } from './GoalCard';
 import styles from './TodayScreen.module.css';
@@ -29,10 +30,34 @@ export function TodayScreen() {
     return () => subscription.unsubscribe();
   }, [date, today]);
 
+  const [streaks, setStreaks] = useState<Record<string, string>>({});
+  const [badge, setBadge] = useState('');
+
+  // Recounted whenever today's records change. Saving never waits for this.
+  useEffect(() => {
+    const query = liveQuery(() => loadProgress(db, repository, deviceSettings(), new Date()));
+    const subscription = query.subscribe(({ goals }) => {
+      setStreaks(
+        Object.fromEntries(
+          goals.map(({ goal, streak }) => [
+            goal.id,
+            messages.streaks.count(streak.current, streak.unit),
+          ]),
+        ),
+      );
+    });
+    return () => subscription.unsubscribe();
+  }, [today]);
+
   async function change(goalId: string, logChange: LogChange) {
     try {
       await repository.recordLog(goalId, date, logChange, deviceSettings(), new Date());
       setFailed(false);
+      const [first] = await unlockBadges(db, repository, deviceSettings(), new Date());
+      if (first) {
+        const key = first.split(':')[0] as keyof typeof messages.streaks.names;
+        setBadge(messages.streaks.names[key][0]!);
+      }
     } catch {
       setFailed(true);
     }
@@ -75,11 +100,24 @@ export function TodayScreen() {
           </div>
         </div>
       )}
+      {badge && (
+        <p role="status" className={styles.award}>
+          <strong>{messages.streaks.newBadge(badge)}</strong>{' '}
+          <button className={styles.picker} onClick={() => setBadge('')}>
+            {messages.streaks.close}
+          </button>
+        </p>
+      )}
       {failed && <p role="alert">{text.saveError}</p>}
       {rows.length === 0 && <p>{text.empty}</p>}
       <ul className={styles.list}>
         {rows.map((row) => (
-          <GoalCard key={row.goal.id} row={row} onChange={(c) => change(row.goal.id, c)} />
+          <GoalCard
+            key={row.goal.id}
+            row={row}
+            streak={streaks[row.goal.id]}
+            onChange={(c) => change(row.goal.id, c)}
+          />
         ))}
       </ul>
     </>

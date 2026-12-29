@@ -8,9 +8,9 @@ export type DayRow = Awaited<ReturnType<ReturnType<typeof createRepository>['loa
 
 const text = messages.today;
 
-type Props = { row: DayRow; onChange: (change: LogChange) => void };
+type Props = { row: DayRow; streak?: string; onChange: (change: LogChange) => void };
 
-export function GoalCard({ row, onChange }: Props) {
+export function GoalCard({ row, streak, onChange }: Props) {
   const { goal, category, state, period, target, unit, total, items } = row;
   // Durations are stored in seconds and shown in minutes.
   const scale = goal.trackingMode === 'duration' ? 60 : 1;
@@ -33,6 +33,7 @@ export function GoalCard({ row, onChange }: Props) {
         <strong className={state === 'completed' ? styles.badge : undefined}>{status}</strong>
       </div>
       {category && <p>{category}</p>}
+      {streak && <p>{messages.streaks.card(streak)}</p>}
       {period && (
         <p>{(period.type === 'monthly' ? text.month : text.week)(period.done, period.required)}</p>
       )}

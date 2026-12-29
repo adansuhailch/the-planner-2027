@@ -2,6 +2,7 @@ import { NavLink, Route, Routes } from 'react-router';
 import { OfflineNotice } from '../components/OfflineNotice';
 import { PageShell } from '../components/PageShell';
 import { GoalsScreen } from '../features/goals/GoalsScreen';
+import { ProgressScreen } from '../features/progress/ProgressScreen';
 import { RestDays } from '../features/more/RestDays';
 import { BackupPanel } from '../features/more/BackupPanel';
 import { TodayScreen } from '../features/today/TodayScreen';
@@ -37,6 +38,8 @@ export function App() {
                     <GoalsScreen />
                   ) : path === '/' ? (
                     <TodayScreen />
+                  ) : path === '/progress' ? (
+                    <ProgressScreen />
                   ) : path === '/more' ? (
                     <>
                       <RestDays />

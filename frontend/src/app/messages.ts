@@ -1,6 +1,29 @@
 /** All interface text lives here, so more languages can be added later. */
 export const messages = {
   appName: 'The Planner 2027',
+  streaks: {
+    overall: 'Consistency streak',
+    best: (n: string) => `Best: ${n}`,
+    count: (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`,
+    card: (n: string) => `Streak: ${n}`,
+    hint: 'Complete any one goal on a day to keep it going. Rest days are safe.',
+    goals: 'By goal',
+    badges: 'Badge collection',
+    earned: (date: string) => `Earned ${date}`,
+    locked: 'Not earned yet',
+    newBadge: (name: string) => `New badge: ${name}!`,
+    close: 'Nice',
+    loading: 'Counting your streaks.',
+    error: 'Your progress could not be loaded. Reload the page to try again.',
+    names: {
+      'first-step': ['First Step', 'Complete a goal for the first time.'],
+      'week-7': ['7-Day Warrior', 'Keep a 7-day consistency streak.'],
+      'month-30': ['30-Day Consistency', 'Keep a 30-day streak.'],
+      'days-100': ['100-Day Milestone', 'Keep a 100-day streak.'],
+      'year-365': ['365-Day Milestone', 'Keep a 365-day streak.'],
+      record: ['Personal Record', 'Beat your longest earlier streak.'],
+    },
+  },
   update: {
     ready: 'A fresh stamp has arrived! A new version is ready.',
     accept: 'Stamp it in',

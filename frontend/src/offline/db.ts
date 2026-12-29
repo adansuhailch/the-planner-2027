@@ -72,7 +72,10 @@ export type ActivityEvent = {
   occurredAt: string;
 };
 
+export type Achievement = { id: string; unlockedAt: string };
+
 export type PlannerDb = Dexie & {
+  achievements: EntityTable<Achievement, 'id'>;
   categories: EntityTable<Category, 'id'>;
   goals: EntityTable<Goal, 'id'>;
   schedules: EntityTable<Schedule, 'id'>;
@@ -102,5 +105,6 @@ export function createDb(name = 'the-planner'): PlannerDb {
     timeSettings: 'id, effectiveFrom',
     events: 'id, occurredAt',
   });
+  db.version(2).stores({ achievements: 'id' }); // existing data is kept
   return db;
 }

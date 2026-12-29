@@ -38,3 +38,9 @@ Each goal can have one category (typed by name), an icon and a colour. Renaming 
 ## Schedule changes and app updates
 
 How often a goal repeats can be changed. It starts with the next day, week or month, whichever the old and new schedules both need. When a new app version is ready, a message offers to load it; it checks on opening, on returning to the app and hourly.
+
+## Streaks and badges (Phase 3, first part)
+
+Moved ahead of the rest of Phase 2 with the user's approval. Streaks are rebuilt from history. Badges are stored (schema version 2) and never removed. All goals count towards the consistency streak.
+
+Not built: choosing which goals count, special days, and remembering past timezone changes. A goal that changes between daily, weekly and monthly starts its own streak afresh.
