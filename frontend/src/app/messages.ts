@@ -1,6 +1,26 @@
 /** All interface text lives here, so more languages can be added later. */
 export const messages = {
   appName: 'The Planner 2027',
+  report: {
+    heading: 'Analytics',
+    ranges: { day: 'Day', week: 'Week', month: 'Month', year: 'Year' },
+    previous: 'Previous',
+    next: 'Next',
+    rate: 'Completion rate',
+    none: '—',
+    counts: (c: number, s: number, m: number) => `${c} completed, ${s} skipped, ${m} missed`,
+    perfect: (value: string) => `Perfect days: ${value}`,
+    trend: (points: number) =>
+      `${points > 0 ? '+' : ''}${points} points compared with the period before`,
+    note: 'Rates use daily and weekday goals on days that have ended. Totals include today.',
+    chart: 'Over time',
+    totals: 'Totals',
+    total: (total: string, unit: string, average: string) =>
+      `${total} ${unit} (average ${average} on active days)`,
+    byGoal: 'By goal',
+    periods: (done: number, all: number) => `${done} of ${all} weeks or months met`,
+    empty: 'Nothing to show for this period yet.',
+  },
   calendar: {
     previous: 'Previous month',
     next: 'Next month',

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { messages } from '../../app/messages';
 import { loadProgress, unlockBadges } from '../../offline/progress';
 import { db, deviceSettings, repository } from '../../offline/planner';
+import { Report } from './Report';
 import styles from './ProgressScreen.module.css';
 
 const text = messages.streaks;
@@ -39,6 +40,7 @@ export function ProgressScreen() {
         <p>{text.best(text.count(overall.longest, 'day'))}</p>
         <p>{text.hint}</p>
       </section>
+      <Report />
       {goals.length > 0 && (
         <section className={styles.card}>
           <h2>{text.goals}</h2>

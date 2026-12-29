@@ -48,3 +48,7 @@ Not built: choosing which goals count, special days, and remembering past timezo
 ## Calendar (Phase 4, first part)
 
 A month view built from history, with each day's goals and a link to correct past days. Deleted goals are not shown. Special days are not built.
+
+## Analytics (Phase 5, first part)
+
+Day, week, month and year reports with the PRD FR-10 formulas: completion rate, counts, perfect days, trend, totals and per-goal results. Not built: best weekday, a single-goal report view, task completion and an achievement timeline. Deleted goals are left out.
