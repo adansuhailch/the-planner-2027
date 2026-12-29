@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { liveQuery } from 'dexie';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -45,9 +46,13 @@ export function CalendarScreen() {
       <section className={styles.card}>
         <h2>{format(shown, { month: 'long', year: 'numeric' })}</h2>
         <div className={styles.controls}>
-          <button onClick={() => move(addDays(days[0]!, -1))}>{text.previous}</button>
+          <button aria-label={text.previous} onClick={() => move(addDays(days[0]!, -1))}>
+            <ChevronLeft aria-hidden="true" />
+          </button>
           <button onClick={() => move(today)}>{text.thisMonth}</button>
-          <button onClick={() => move(addDays(days.at(-1)!, 1))}>{text.next}</button>
+          <button aria-label={text.next} onClick={() => move(addDays(days.at(-1)!, 1))}>
+            <ChevronRight aria-hidden="true" />
+          </button>
         </div>
         <div className={styles.grid}>
           {days.slice(0, 7).map((_, i) => (

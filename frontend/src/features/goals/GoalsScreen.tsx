@@ -51,51 +51,56 @@ export function GoalsScreen() {
 
   return (
     <>
-      <form className={styles.card} onSubmit={save} noValidate>
-        <h2>{text.heading}</h2>
-        <label>
-          {text.title}
-          <input name="title" maxLength={100} />
-        </label>
-        <LookFields />
-        <label>
-          {text.mode}
-          <select
-            name="mode"
-            value={mode}
-            onChange={(e) => setMode(e.target.value as TrackingMode)}
-          >
-            {Object.entries(text.modes).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {(mode === 'quantity' || mode === 'duration') && (
+      <details
+        className={styles.card}
+        open={Array.isArray(goals) && goals.length === 0 ? true : undefined}
+      >
+        <summary>{text.heading}</summary>
+        <form className={styles.item} onSubmit={save} noValidate>
           <label>
-            {mode === 'duration' ? text.minutes : text.target}
-            <input name="target" type="number" min="0" step="any" />
+            {text.title}
+            <input name="title" maxLength={100} />
           </label>
-        )}
-        {mode === 'quantity' && (
+          <LookFields />
           <label>
-            {text.unit}
-            <input name="unit" maxLength={24} />
+            {text.mode}
+            <select
+              name="mode"
+              value={mode}
+              onChange={(e) => setMode(e.target.value as TrackingMode)}
+            >
+              {Object.entries(text.modes).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
           </label>
-        )}
-        {mode === 'checklist' && (
-          <label>
-            {text.items}
-            <textarea name="items" rows={4} />
-          </label>
-        )}
-        <CadenceFields key={formCount} />
-        <button type="submit" disabled={saving}>
-          {text.submit}
-        </button>
-        <p role="status">{notice}</p>
-      </form>
+          {(mode === 'quantity' || mode === 'duration') && (
+            <label>
+              {mode === 'duration' ? text.minutes : text.target}
+              <input name="target" type="number" min="0" step="any" />
+            </label>
+          )}
+          {mode === 'quantity' && (
+            <label>
+              {text.unit}
+              <input name="unit" maxLength={24} />
+            </label>
+          )}
+          {mode === 'checklist' && (
+            <label>
+              {text.items}
+              <textarea name="items" rows={4} />
+            </label>
+          )}
+          <CadenceFields key={formCount} />
+          <button type="submit" disabled={saving}>
+            {text.submit}
+          </button>
+          <p role="status">{notice}</p>
+        </form>
+      </details>
 
       <section className={styles.card}>
         <h2>{messages.goalList.heading}</h2>

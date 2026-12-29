@@ -4,6 +4,7 @@ import { messages } from '../../app/messages';
 import { plannerDate } from '../../lib/time/dates';
 import type { Goal, SpecialDay } from '../../offline/db';
 import { deviceSettings, repository } from '../../offline/planner';
+import { DatePicker } from '../../components/DatePicker';
 import styles from '../goals/GoalsScreen.module.css';
 
 const text = messages.special;
@@ -55,8 +56,8 @@ export function SpecialDays() {
   }
 
   return (
-    <section className={styles.card}>
-      <h2>{text.heading}</h2>
+    <details className={styles.card}>
+      <summary>{text.heading}</summary>
       <p>{text.intro}</p>
       {goal && (
         <form className={styles.item} onSubmit={add}>
@@ -64,14 +65,8 @@ export function SpecialDays() {
             {text.name}
             <input name="name" maxLength={100} required />
           </label>
-          <label>
-            {text.from}
-            <input name="from" type="date" min={today} required />
-          </label>
-          <label>
-            {text.to}
-            <input name="to" type="date" min={today} />
-          </label>
+          <DatePicker label={text.from} name="from" min={today} />
+          <DatePicker label={text.to} name="to" min={today} />
           <label>
             {text.goal}
             <select value={goal.id} onChange={(e) => setGoalId(e.target.value)}>
@@ -122,6 +117,6 @@ export function SpecialDays() {
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }

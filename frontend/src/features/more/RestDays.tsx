@@ -4,6 +4,7 @@ import { messages } from '../../app/messages';
 import { addDays, plannerDate } from '../../lib/time/dates';
 import type { Goal, RestDay } from '../../offline/db';
 import { deviceSettings, repository } from '../../offline/planner';
+import { DatePicker } from '../../components/DatePicker';
 import styles from '../goals/GoalsScreen.module.css';
 
 const text = messages.rest;
@@ -42,14 +43,11 @@ export function RestDays() {
     id === null ? text.all : (data.goals.find((goal) => goal.id === id)?.title ?? '');
 
   return (
-    <section className={styles.card}>
-      <h2>{text.heading}</h2>
+    <details className={styles.card}>
+      <summary>{text.heading}</summary>
       <p>{text.intro}</p>
       <form className={styles.item} onSubmit={plan}>
-        <label>
-          {text.date}
-          <input name="date" type="date" min={addDays(today, 1)} required />
-        </label>
+        <DatePicker label={text.date} name="date" min={addDays(today, 1)} />
         <label>
           {text.goal}
           <select name="goal">
@@ -81,6 +79,6 @@ export function RestDays() {
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }

@@ -27,3 +27,7 @@ Direction: **A, Stamp card** (chosen on 2026-12-29 by Claude at the user's reque
 
 Not yet checked in a real browser or on a phone. Every screen is a placeholder.
 A deployed host must serve `index.html` for all paths, or reloading `/goals` will fail.
+
+## Tidy-up (supersedes the boxed cards)
+
+Sections are open areas divided by a dashed line. Boxes remain for the page header, buttons, fields and dialogs. Long forms are folded. Date and time use the app's own `DatePicker` and `TimePicker` (`frontend/src/components/`).

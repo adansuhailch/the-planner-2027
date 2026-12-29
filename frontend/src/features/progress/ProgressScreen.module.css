@@ -1,10 +1,8 @@
 .card {
   margin-top: var(--space-4);
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  padding: var(--space-3) 0 0;
+  border-top: 3px dashed var(--color-ink);
+  overflow-wrap: anywhere;
 }
 
 .big {

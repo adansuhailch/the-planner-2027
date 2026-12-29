@@ -1,10 +1,7 @@
 .card {
   margin-top: var(--space-4);
-  padding: var(--space-3);
-  background: var(--color-surface);
-  border: var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  padding: var(--space-3) 0 0;
+  border-top: 3px dashed var(--color-ink);
   overflow-wrap: anywhere;
 }
 
@@ -58,4 +55,20 @@
 .card button[aria-pressed='true'] {
   box-shadow: 3px 3px 0 var(--color-shadow);
   translate: -1px -1px;
+}
+
+/* Plain numbers: only finished, current and selected days are marked. */
+.card .grid button {
+  background: transparent;
+  border-color: transparent;
+}
+
+.card .grid button.full {
+  color: var(--color-on-pop);
+  background: var(--color-pop);
+}
+
+.card .grid button[aria-current='date'],
+.card .grid button[aria-pressed='true'] {
+  border-color: var(--color-ink);
 }

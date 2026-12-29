@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { liveQuery } from 'dexie';
 import { useEffect, useState } from 'react';
 import { messages } from '../../app/messages';
@@ -102,9 +103,15 @@ export function Report() {
         ))}
       </div>
       <div className={styles.controls}>
-        <button onClick={() => setDate(before.end)}>{text.previous}</button>
-        <button onClick={() => setDate(addDays(span.end, 1))} disabled={span.end >= today}>
-          {text.next}
+        <button aria-label={text.previous} onClick={() => setDate(before.end)}>
+          <ChevronLeft aria-hidden="true" />
+        </button>
+        <button
+          aria-label={text.next}
+          onClick={() => setDate(addDays(span.end, 1))}
+          disabled={span.end >= today}
+        >
+          <ChevronRight aria-hidden="true" />
         </button>
       </div>
       <h3>{title}</h3>

@@ -10,6 +10,7 @@ import { GoalCard, type DayRow } from './GoalCard';
 import { Note } from './Note';
 import { Tasks } from './Tasks';
 import { Celebration, type Party } from '../../components/Celebration';
+import { DatePicker } from '../../components/DatePicker';
 import styles from './TodayScreen.module.css';
 
 const text = messages.today;
@@ -112,16 +113,7 @@ export function TodayScreen() {
       <p className={styles.date}>
         {new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'full' })}
       </p>
-      <label>
-        {text.pickDate}{' '}
-        <input
-          className={styles.picker}
-          type="date"
-          value={date}
-          max={today}
-          onChange={(e) => setPicked(e.target.value)}
-        />
-      </label>
+      <DatePicker label={text.pickDate} value={date} max={today} onChange={setPicked} />
       {date !== today && (
         <button className={styles.picker} onClick={() => setPicked('')}>
           {text.backToToday}

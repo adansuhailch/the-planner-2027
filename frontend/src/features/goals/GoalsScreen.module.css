@@ -1,13 +1,8 @@
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
   margin-top: var(--space-4);
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  padding: var(--space-3) 0 0;
+  border-top: 3px dashed var(--color-ink);
+  overflow-wrap: anywhere;
 }
 
 .card label {
@@ -26,7 +21,7 @@
   font: inherit;
   color: var(--color-ink);
   background: var(--color-surface);
-  border: var(--border);
+  border: 2px solid var(--color-ink);
   border-radius: var(--radius);
 }
 
@@ -44,16 +39,14 @@
 }
 
 .card button {
-  background: var(--color-pop);
-  color: var(--color-on-pop);
   font-weight: 700;
-  box-shadow: var(--shadow);
   cursor: pointer;
 }
 
-.card button:active {
-  translate: 5px 5px;
-  box-shadow: none;
+/* Only the main action of a form is filled in. */
+.card button[type='submit'] {
+  color: var(--color-on-pop);
+  background: var(--color-pop);
 }
 
 .card ul {
@@ -65,7 +58,10 @@
   display: grid;
   gap: var(--space-2);
   padding-block: var(--space-3);
-  border-bottom: var(--border);
+}
+
+.card li + li {
+  border-top: 2px solid var(--color-ink);
 }
 
 .actions {
@@ -77,4 +73,11 @@
 .card ul {
   padding: 0;
   list-style: none;
+}
+
+.card > summary {
+  min-height: 2.75rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  cursor: pointer;
 }

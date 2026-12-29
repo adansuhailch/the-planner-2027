@@ -5,6 +5,8 @@ import type { PlannerDate } from '../../lib/time/types';
 import type { Task } from '../../offline/db';
 import { db, taskStore } from '../../offline/planner';
 import { tasksFor } from '../../offline/tasks';
+import { DatePicker } from '../../components/DatePicker';
+import { TimePicker } from '../../components/TimePicker';
 import styles from './TodayScreen.module.css';
 
 const text = messages.tasks;
@@ -66,7 +68,18 @@ export function Tasks({ date, today }: { date: PlannerDate; today: PlannerDate }
         <strong>{task.title}</strong>
       </label>
       <p>
-        {[task.dueDate, task.scheduledTime, text.priorities[task.priority]]
+        {[
+          task.dueDate &&
+            new Date(`${task.dueDate}T12:00:00`).toLocaleDateString(undefined, {
+              dateStyle: 'medium',
+            }),
+          task.scheduledTime &&
+            new Date(`2027-01-01T${task.scheduledTime}`).toLocaleTimeString(undefined, {
+              hour: 'numeric',
+              minute: '2-digit',
+            }),
+          text.priorities[task.priority],
+        ]
           .filter(Boolean)
           .join(', ')}
       </p>
@@ -101,42 +114,43 @@ export function Tasks({ date, today }: { date: PlannerDate; today: PlannerDate }
           <ul className={styles.list}>{upcoming.map(item)}</ul>
         </details>
       )}
-      <form key={`${editing?.id}-${saved}-${date}`} className={styles.stack} onSubmit={save}>
-        <label className={styles.stack}>
-          {text.title}
-          <input name="title" maxLength={120} defaultValue={editing?.title} required />
-        </label>
-        <label className={styles.stack}>
-          {text.description}
-          <textarea name="description" maxLength={2000} defaultValue={editing?.description} />
-        </label>
-        <label className={styles.stack}>
-          {text.due}
-          <input name="due" type="date" defaultValue={editing ? (editing.dueDate ?? '') : date} />
-        </label>
-        <label className={styles.stack}>
-          {text.time}
-          <input name="time" type="time" defaultValue={editing?.scheduledTime ?? ''} />
-        </label>
-        <label className={styles.stack}>
-          {text.priority}
-          <select name="priority" defaultValue={editing?.priority ?? 'medium'}>
-            {Object.entries(text.priorities).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className={styles.row}>
-          <button type="submit">{editing ? text.save : text.add}</button>
-          {editing && (
-            <button type="button" onClick={() => setEditing(undefined)}>
-              {text.cancel}
-            </button>
-          )}
-        </div>
-      </form>
+      <details className={styles.fold} open={editing ? true : undefined}>
+        <summary>{editing ? text.edit : text.add}</summary>
+        <form key={`${editing?.id}-${saved}-${date}`} className={styles.stack} onSubmit={save}>
+          <label className={styles.stack}>
+            {text.title}
+            <input name="title" maxLength={120} defaultValue={editing?.title} required />
+          </label>
+          <label className={styles.stack}>
+            {text.description}
+            <textarea name="description" maxLength={2000} defaultValue={editing?.description} />
+          </label>
+          <DatePicker
+            label={text.due}
+            name="due"
+            defaultValue={editing ? (editing.dueDate ?? '') : date}
+          />
+          <TimePicker label={text.time} name="time" defaultValue={editing?.scheduledTime ?? ''} />
+          <label className={styles.stack}>
+            {text.priority}
+            <select name="priority" defaultValue={editing?.priority ?? 'medium'}>
+              {Object.entries(text.priorities).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className={styles.row}>
+            <button type="submit">{editing ? text.save : text.add}</button>
+            {editing && (
+              <button type="button" onClick={() => setEditing(undefined)}>
+                {text.cancel}
+              </button>
+            )}
+          </div>
+        </form>
+      </details>
       {failed && <p role="alert">{text.error}</p>}
     </section>
   );

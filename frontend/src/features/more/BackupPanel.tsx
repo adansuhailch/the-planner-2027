@@ -63,8 +63,8 @@ export function BackupPanel() {
   }
 
   return (
-    <section className={styles.card}>
-      <h2>{text.heading}</h2>
+    <details className={styles.card}>
+      <summary>{text.heading}</summary>
       <p>{text.intro}</p>
       {persisted !== undefined && <p>{persisted ? text.persisted : text.notPersisted}</p>}
       <button onClick={download}>{text.export}</button>
@@ -86,6 +86,6 @@ export function BackupPanel() {
         </>
       )}
       <p role="status">{notice}</p>
-    </section>
+    </details>
   );
 }
