@@ -19,13 +19,13 @@ The More screen downloads all tables, including the audit trail, as versioned JS
 
 ## Not built yet
 
-Changing how often a goal repeats, editing checklist items, restoring an archived goal, time settings.
+Editing checklist items, restoring an archived goal, time settings.
 
 The app uses the device's timezone, a midnight day start and Monday weeks.
 
 ## Installable app (step 4)
 
-`vite-plugin-pwa` builds the manifest and a service worker that caches the app for offline launch. An update takes effect after all app windows are closed. `frontend/vercel.json` lets every screen address load on Vercel.
+`vite-plugin-pwa` builds the manifest and a service worker that caches the app for offline launch. An update waits until the user accepts it or closes all app windows. `frontend/vercel.json` lets every screen address load on Vercel.
 
 ## Rest days and past days
 
@@ -34,3 +34,7 @@ Single rest days are planned on the More screen, for one goal or all, and only f
 ## Categories, icons and colours
 
 Each goal can have one category (typed by name), an icon and a colour. Renaming and deleting categories are not built.
+
+## Schedule changes and app updates
+
+How often a goal repeats can be changed. It starts with the next day, week or month, whichever the old and new schedules both need. When a new app version is ready, a message offers to load it; it checks on opening, on returning to the app and hourly.

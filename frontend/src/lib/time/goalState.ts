@@ -59,13 +59,15 @@ export function periodState(
   today: PlannerDate,
   settings: TimeSettings,
 ) {
-  const cadence = scheduleOn(goal, date)?.cadence;
+  const version = scheduleOn(goal, date);
+  const cadence = version?.cadence;
   if (cadence?.type !== 'weekly' && cadence?.type !== 'monthly') return null;
 
   const { start, end } = periodOf(date, cadence.type, settings.weekStartsOn);
   let eligible = 0;
   let done = 0;
   for (let day = start; day <= end; day = addDays(day, 1)) {
+    if (scheduleOn(goal, day) !== version) continue; // ruled by another schedule
     const state = dayState(goal, day, today, settings);
     if (['outOfRange', 'paused', 'rest', 'notScheduled'].includes(state)) continue;
     eligible += 1;

@@ -5,6 +5,19 @@ import type { NewGoal } from '../../offline/repository';
 
 type FormError = keyof typeof messages.goalForm.errors;
 
+export function readCadence(data: FormData): { cadence: Cadence } | { error: FormError } {
+  const type = String(data.get('cadence')) as Cadence['type'];
+  if (type === 'daily') return { cadence: { type } };
+  if (type === 'weekdays') {
+    const weekdays = data.getAll('weekday').map(Number);
+    return weekdays.length ? { cadence: { type, weekdays } } : { error: 'weekdays' };
+  }
+  const times = Number(data.get('times'));
+  const max = type === 'weekly' ? 7 : 31;
+  if (!Number.isInteger(times) || times < 1 || times > max) return { error: 'times' };
+  return { cadence: { type, times } };
+}
+
 /** Turns what was typed into a goal, or says which field needs fixing. */
 export function readGoalForm(data: FormData): { goal: NewGoal } | { error: FormError } {
   const text = (name: string) => String(data.get(name) ?? '').trim();
@@ -12,20 +25,9 @@ export function readGoalForm(data: FormData): { goal: NewGoal } | { error: FormE
   if (!title) return { error: 'title' };
 
   const trackingMode = text('mode') as TrackingMode;
-  const type = text('cadence') as Cadence['type'];
-  let cadence: Cadence;
-  if (type === 'daily') {
-    cadence = { type };
-  } else if (type === 'weekdays') {
-    const weekdays = data.getAll('weekday').map(Number);
-    if (weekdays.length === 0) return { error: 'weekdays' };
-    cadence = { type, weekdays };
-  } else {
-    const times = Number(text('times'));
-    const max = type === 'weekly' ? 7 : 31;
-    if (!Number.isInteger(times) || times < 1 || times > max) return { error: 'times' };
-    cadence = { type, times };
-  }
+  const schedule = readCadence(data);
+  if ('error' in schedule) return schedule;
+  const { cadence } = schedule;
 
   const goal: NewGoal = {
     title,

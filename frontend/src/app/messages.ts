@@ -1,6 +1,11 @@
 /** All interface text lives here, so more languages can be added later. */
 export const messages = {
   appName: 'The Planner 2027',
+  update: {
+    ready: 'A fresh stamp has arrived! A new version is ready.',
+    accept: 'Stamp it in',
+    later: 'Later',
+  },
   offline: 'You are offline. Changes are still saved on this device.',
   skipLink: 'Skip to content',
   navLabel: 'Main',
@@ -108,7 +113,8 @@ export const messages = {
   manage: {
     edit: 'Edit',
     title: 'Title',
-    target: 'Target (starts with the next day or period)',
+    target: 'Target',
+    scheduleNote: 'A new target or schedule starts with the next day, week or month.',
     save: 'Save changes',
     cancel: 'Cancel',
     pause: 'Pause from tomorrow',
@@ -120,7 +126,7 @@ export const messages = {
     confirmArchive: 'Archive this goal? It leaves Today, and restoring is not available yet.',
     confirmDelete: 'Delete this goal? It disappears from the app, and you cannot undo this here.',
     yes: 'Yes, continue',
-    error: 'That change could not be saved. Check the title and target.',
+    error: 'That change could not be saved. Check the title, target and schedule.',
   },
   goalList: {
     heading: 'Your goals',

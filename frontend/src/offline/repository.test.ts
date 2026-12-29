@@ -113,6 +113,18 @@ describe('repository', () => {
     expect(await db.goals.get(goal.id)).toMatchObject({ categoryId: null, icon: 'book' });
   });
 
+  it('changes how often a goal repeats from the next week', async () => {
+    const { repo } = open();
+    const goal = await repo.createGoal(reading, settings, now);
+    const edit = { title: 'Reading', target: 16, cadence: { type: 'weekly', times: 3 } as const };
+    await repo.editGoal(goal.id, edit, settings, now);
+    // 2027-01-02 is a Saturday, so the next week starts on Monday the 4th.
+    expect((await repo.loadDay('2027-01-03', settings))[0]?.period).toBeNull();
+    expect((await repo.loadDay('2027-01-04', settings))[0]?.period?.required).toBe(3);
+    await repo.editGoal(goal.id, { ...edit, cadence: { type: 'daily' } }, settings, now);
+    expect((await repo.loadDay('2027-01-04', settings))[0]?.period).toBeNull();
+  });
+
   it('rejects bad input and future dates without saving anything', async () => {
     const { db, repo } = open();
     await expect(repo.createGoal({ ...reading, title: ' ' }, settings, now)).rejects.toThrow();

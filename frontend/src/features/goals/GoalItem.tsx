@@ -4,6 +4,8 @@ import { deviceSettings, repository } from '../../offline/planner';
 import type { createRepository } from '../../offline/repository';
 import { GoalBadge } from '../../components/GoalBadge';
 import { LookFields } from './LookFields';
+import { CadenceFields } from './CadenceFields';
+import { readCadence } from './readGoalForm';
 import styles from './GoalsScreen.module.css';
 
 export type ManagedGoal = Awaited<
@@ -32,7 +34,10 @@ export function GoalItem({ row }: { row: ManagedGoal }) {
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    const result = readCadence(data);
+    if ('error' in result) return setFailed(true);
     const edit = {
+      cadence: result.cadence,
       category: String(data.get('category')),
       icon: String(data.get('icon')),
       colorToken: String(data.get('colour')),
@@ -88,6 +93,8 @@ export function GoalItem({ row }: { row: ManagedGoal }) {
               <input name="target" type="number" step="any" defaultValue={target / scale} />
             </label>
           )}
+          <CadenceFields initial={schedule?.cadence} />
+          <p>{text.scheduleNote}</p>
           <div className={styles.actions}>
             <button type="submit">{text.save}</button>
             <button type="button" onClick={() => setView('buttons')}>

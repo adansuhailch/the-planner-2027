@@ -165,7 +165,9 @@ export function createRepository(db: PlannerDb) {
       let log = await db.logs.get(id);
       const before = log ? { ...log } : null;
       if (!log) {
-        const versions = await db.schedules.where({ goalId }).toArray();
+        const versions = (await db.schedules.where({ goalId }).toArray()).filter(
+          (v) => !v.deletedAt,
+        );
         const schedule = scheduleOn({ schedules: versions }, date);
         log = {
           ...meta(now, id),
@@ -277,7 +279,11 @@ export function createRepository(db: PlannerDb) {
       const state = dayState(history, date, today, settings);
       if (['outOfRange', 'paused', 'rest', 'notScheduled'].includes(state)) continue;
       const schedule = scheduleOn(
-        { schedules: await db.schedules.where({ goalId: goal.id }).toArray() },
+        {
+          schedules: (await db.schedules.where({ goalId: goal.id }).toArray()).filter(
+            (v) => !v.deletedAt,
+          ),
+        },
         date,
       );
       const logId = uuidFrom(`${goal.id}:${date}`, LOG_NAMESPACE);
@@ -350,6 +356,7 @@ export function createRepository(db: PlannerDb) {
     edit: {
       title: string;
       target: number | null;
+      cadence?: Cadence;
       category?: string;
       icon?: string;
       colorToken?: string;
@@ -367,31 +374,41 @@ export function createRepository(db: PlannerDb) {
         ...(colorToken && { colorToken }),
       };
       await db.goals.update(goalId, { title, ...look, ...touch(goal, now) });
-      const current = (await db.schedules.where({ goalId }).toArray()).find(
-        (v) => !v.deletedAt && v.effectiveTo === null,
-      );
-      if (!current || edit.target === current.target) return { title, ...look };
-      if (current.target === null || !(edit.target && edit.target > 0)) {
+      const versions = (await db.schedules.where({ goalId }).toArray()).filter((v) => !v.deletedAt);
+      const newest = versions.find((v) => v.effectiveTo === null);
+      if (!newest) return { title, ...look };
+      const cadence = edit.cadence ?? newest.cadence;
+      const target = edit.target;
+      const same = (v: typeof newest) =>
+        v.target === target && JSON.stringify(v.cadence) === JSON.stringify(cadence);
+      if (same(newest)) return { title, ...look };
+      if (newest.target !== null && !(target && target > 0)) {
         throw new Error('Target must be above zero');
       }
-      const type = current.cadence.type;
-      const from = editStartsOn(today, type, settings.weekStartsOn);
-      if (current.effectiveFrom >= from) {
-        // A change that has not started yet can simply be replaced.
-        await db.schedules.update(current.id, { target: edit.target, ...touch(current, now) });
-      } else {
-        await db.schedules.update(current.id, {
-          effectiveTo: addDays(from, -1),
-          ...touch(current, now),
-        });
-        await db.schedules.add({
-          ...current,
-          ...meta(now),
-          effectiveFrom: from,
-          target: edit.target,
-        });
+      // Drop changes that have not started, then start again from today's rules.
+      const live = scheduleOn({ schedules: versions }, today) ?? newest;
+      for (const v of versions.filter((v) => v.effectiveFrom > today)) {
+        await db.schedules.update(v.id, { deletedAt: now.toISOString(), ...touch(v, now) });
       }
-      return { title, ...look, target: edit.target, from };
+      if (same(live)) {
+        await db.schedules.update(live.id, { effectiveTo: null, ...touch(live, now) });
+        return { title, ...look, target, cadence };
+      }
+      // Wait until both the old and the new kind of schedule can change cleanly.
+      const [a, b] = [live.cadence.type, cadence.type].map((type) =>
+        editStartsOn(today, type, settings.weekStartsOn),
+      ) as [PlannerDate, PlannerDate];
+      const from = a > b ? a : b;
+      await db.schedules.update(live.id, { effectiveTo: addDays(from, -1), ...touch(live, now) });
+      await db.schedules.add({
+        ...live,
+        ...meta(now),
+        effectiveFrom: from,
+        effectiveTo: null,
+        cadence,
+        target,
+      });
+      return { title, ...look, target, cadence, from };
     });
 
   /** A pause starts tomorrow, because it cannot protect a day already under way. */

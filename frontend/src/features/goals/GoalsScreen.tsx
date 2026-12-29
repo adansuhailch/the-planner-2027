@@ -2,10 +2,10 @@ import { liveQuery } from 'dexie';
 import { useEffect, useState, type FormEvent } from 'react';
 import { messages } from '../../app/messages';
 import { plannerDate } from '../../lib/time/dates';
-import type { Cadence } from '../../lib/time/types';
 import type { TrackingMode } from '../../offline/db';
 import { deviceSettings, repository } from '../../offline/planner';
 import { LookFields } from './LookFields';
+import { CadenceFields } from './CadenceFields';
 import { GoalItem, type ManagedGoal } from './GoalItem';
 import { readGoalForm } from './readGoalForm';
 import styles from './GoalsScreen.module.css';
@@ -15,7 +15,7 @@ const text = messages.goalForm;
 export function GoalsScreen() {
   const [goals, setGoals] = useState<ManagedGoal[] | 'error'>();
   const [mode, setMode] = useState<TrackingMode>('completion');
-  const [cadence, setCadence] = useState<Cadence['type']>('daily');
+  const [formCount, setFormCount] = useState(0);
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -40,7 +40,7 @@ export function GoalsScreen() {
       await repository.createGoal(result.goal, deviceSettings(), new Date());
       form.reset();
       setMode('completion');
-      setCadence('daily');
+      setFormCount((n) => n + 1);
       setNotice(text.saved);
     } catch {
       setNotice(text.errors.save);
@@ -90,37 +90,7 @@ export function GoalsScreen() {
             <textarea name="items" rows={4} />
           </label>
         )}
-        <label>
-          {text.cadence}
-          <select
-            name="cadence"
-            value={cadence}
-            onChange={(e) => setCadence(e.target.value as Cadence['type'])}
-          >
-            {Object.entries(text.cadences).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {cadence === 'weekdays' && (
-          <fieldset>
-            <legend>{text.weekdays}</legend>
-            {text.weekdayNames.map((day, index) => (
-              <label key={day} className={styles.check}>
-                <input type="checkbox" name="weekday" value={index} />
-                {day}
-              </label>
-            ))}
-          </fieldset>
-        )}
-        {(cadence === 'weekly' || cadence === 'monthly') && (
-          <label>
-            {text.times}
-            <input name="times" type="number" min="1" max={cadence === 'weekly' ? 7 : 31} />
-          </label>
-        )}
+        <CadenceFields key={formCount} />
         <button type="submit" disabled={saving}>
           {text.submit}
         </button>
