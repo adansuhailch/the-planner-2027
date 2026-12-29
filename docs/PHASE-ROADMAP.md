@@ -40,7 +40,7 @@ If a check fails, the date or scope moves; the check stays. Decorative motion is
 - [ ] Core database entities and timezone handling are planned.
 - [ ] Privacy, security, export, and deletion expectations are documented.
 - [ ] Claude workflow and approval gates are agreed.
-- [ ] User approves Phase 0 before Phase 1 begins.
+- [x] User approves Phase 0 before Phase 1 begins.
 
 ## Phase 1 acceptance checklist
 
@@ -49,47 +49,47 @@ If a check fails, the date or scope moves; the check stays. Decorative motion is
 - [ ] Light and dark themes pass contrast checks.
 - [x] Interface text is kept outside components.
 - [x] Lint, type-check, tests, and build pass.
-- [ ] Mobile navigation and dashboard shell work.
+- [x] Mobile navigation and dashboard shell work.
 - [ ] Tablet and desktop layouts are responsive.
 - [ ] Keyboard focus and contrast are usable.
 - [ ] Reduced-motion preference is respected.
-- [ ] Visual direction is approved before feature logic begins.
+- [x] Visual direction is approved before feature logic begins.
 
 ## Phase 2 acceptance checklist
 
-- [ ] User can create/edit/archive/delete goals locally.
-- [ ] Completion, quantity, duration, and checklist modes work.
-- [ ] Daily logs survive reload and browser restart.
-- [ ] Daily, weekday, weekly, and monthly schedules work.
-- [ ] Goal-specific and global rest days and goal pauses work.
-- [ ] History is unchanged by later schedule or target edits.
-- [ ] Special-day override conflicts are detected.
-- [ ] Tasks and daily notes work.
-- [ ] User can export local data and restore it on a clean install.
-- [ ] Persistent storage is requested and refusal is handled.
-- [ ] Web app manifest is valid, with app icons (192×192, 512×512, maskable) and `standalone` display.
-- [ ] The app can be installed or added to the Home Screen on an Android phone.
+- [x] User can create/edit/archive/delete goals locally.
+- [x] Completion, quantity, duration, and checklist modes work.
+- [x] Daily logs survive reload and browser restart.
+- [x] Daily, weekday, weekly, and monthly schedules work.
+- [x] Goal-specific and global rest days and goal pauses work.
+- [x] History is unchanged by later schedule or target edits.
+- [x] Special-day override conflicts are detected.
+- [x] Tasks and daily notes work.
+- [x] User can export local data and restore it on a clean install.
+- [x] Persistent storage is requested and refusal is handled.
+- [x] Web app manifest is valid, with app icons (192×192, 512×512, maskable) and `standalone` display.
+- [x] The app can be installed or added to the Home Screen on an Android phone.
 - [ ] The installed app opens standalone, without the browser address bar.
-- [ ] Cached PWA shell launches offline after first successful load/install, with local data intact.
-- [ ] Offline UI clearly indicates current connectivity and local persistence.
+- [x] Cached PWA shell launches offline after first successful load/install, with local data intact.
+- [x] Offline UI clearly indicates current connectivity and local persistence.
 
 ## Phase 3 acceptance checklist
 
-- [ ] Per-goal streaks follow schedule rules.
+- [x] Per-goal streaks follow schedule rules.
 - [ ] Overall streak follows the user's configured rule.
-- [ ] Non-scheduled days are handled correctly.
-- [ ] Historical edits recalculate affected streaks.
-- [ ] Milestone badges unlock once and remain in collection.
-- [ ] Timezone and daylight-boundary tests pass.
-- [ ] Animation never hides or delays the completion action.
+- [x] Non-scheduled days are handled correctly.
+- [x] Historical edits recalculate affected streaks.
+- [x] Milestone badges unlock once and remain in collection.
+- [x] Timezone and daylight-boundary tests pass.
+- [x] Animation never hides or delays the completion action.
 
 ## Phase 4 acceptance checklist
 
 - [ ] Day/week/month calendar views work.
 - [ ] Schedules can be edited from the calendar.
-- [ ] Special days can be created and override conflicts resolved.
-- [ ] Special days can override a goal without changing its normal schedule.
-- [ ] Override dates and expiry behavior are correct.
+- [x] Special days can be created and override conflicts resolved.
+- [x] Special days can override a goal without changing its normal schedule.
+- [x] Override dates and expiry behavior are correct.
 
 ## Phase 5 acceptance checklist
 

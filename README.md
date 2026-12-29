@@ -80,17 +80,20 @@ Checks: `npm run lint`, `npm run format:check`, `npm test`, `npm run build`.
 
 ## Current status
 
-- [x] Product and technical foundation selected
-- [x] Phase 0 PRD drafted
-- [x] System architecture drafted
-- [x] Database plan drafted
-- [x] Claude implementation workflow drafted
-- [ ] User reviews and approves Phase 0
-- [x] Create the GitHub repository
-- [ ] Phase 1: design system and responsive UI shell (built, awaiting user review)
+Updated 2026-12-29. The offline planner is in use, installed on an Android phone. The backend and sync are not started.
+
+**Working:** goals (four tracking modes, schedules, categories), Today, tasks, daily notes, rest and special days, pauses, streaks, badges and celebrations, month calendar, analytics, backup and restore, offline launch, update prompt and app guide.
+
+**Not built:** day and week calendar views, editing from the calendar, choosing which goals count for the streak, editing checklist items or special days, restoring an archived goal, time settings and timezone history, best weekday, single-goal reports, task completion rate.
+
+**Not yet checked:** contrast of every colour pair, screen readers, large text, tablet and desktop layouts, keyboard use of every screen, reduced motion on a real device.
+
+Where each phase stands is shown by the ticked items in [`docs/PHASE-ROADMAP.md`](docs/PHASE-ROADMAP.md).
 
 ## Documents
 
+- [`docs/LOCAL-STORAGE.md`](docs/LOCAL-STORAGE.md): what was built, feature by feature
+- [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md)
 - [`docs/PHASE-0-PRD.md`](docs/PHASE-0-PRD.md)
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - [`docs/DATABASE-PLAN.md`](docs/DATABASE-PLAN.md)
