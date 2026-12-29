@@ -161,6 +161,17 @@ export const messages = {
       },
     ],
   },
+  timer: {
+    start: 'Start focus timer',
+    open: 'Open running timer',
+    left: (time: string) => `${time} left to reach your target`,
+    reached: 'Target reached. Save your time.',
+    pause: 'Pause',
+    resume: 'Resume',
+    save: 'Save time',
+    hide: 'Hide',
+    discard: 'Discard',
+  },
   party: {
     streak: (days: number) => (days === 1 ? 'Streak started!' : `${days}-day streak!`),
     streakNote: 'Today is stamped. Come back tomorrow to add another.',

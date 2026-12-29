@@ -6,6 +6,8 @@ import { plannerDate } from '../../lib/time/dates';
 import { loadProgress, unlockBadges } from '../../offline/progress';
 import { db, deviceSettings, repository } from '../../offline/planner';
 import type { LogChange } from '../../offline/repository';
+import { startTimer, type Timer } from '../../lib/timer/timer';
+import { FocusTimer, loadTimer, storeTimer } from './FocusTimer';
 import { GoalCard, type DayRow } from './GoalCard';
 import { Note } from './Note';
 import { Tasks } from './Tasks';
@@ -92,6 +94,35 @@ export function TodayScreen() {
     }
   }
 
+  // One timer at a time. It is remembered if the app is closed.
+  const [timer, setTimer] = useState(loadTimer);
+  const [showTimer, setShowTimer] = useState(false);
+  const keep = (next: Timer | null) => {
+    storeTimer(next);
+    setTimer(next);
+  };
+
+  function focus(goalId: string) {
+    if (!timer) keep(startTimer(goalId, date));
+    setShowTimer(true);
+  }
+
+  async function saveTimer(seconds: number) {
+    if (!timer) return;
+    try {
+      const before = overall.current;
+      const change = { type: 'add', value: seconds } as const;
+      await repository.recordLog(timer.goalId, timer.date, change, deviceSettings(), new Date());
+      keep(null);
+      setShowTimer(false);
+      setFailed(false);
+      void celebrate(before);
+    } catch {
+      setShowTimer(false);
+      setFailed(true); // the timer is kept, so nothing is lost
+    }
+  }
+
   async function resolve(goalId: string, overrideId: string) {
     try {
       await repository.resolveConflict(goalId, date, overrideId, deviceSettings(), new Date());
@@ -108,8 +139,25 @@ export function TodayScreen() {
   const daily = rows.filter((row) => row.period === null);
   const done = daily.filter((row) => row.state === 'completed').length;
 
+  const timed = rows.find((row) => row.goal.id === timer?.goalId);
+
   return (
     <>
+      {timer && showTimer && (
+        <FocusTimer
+          title={timed?.goal.title ?? messages.timer.open}
+          timer={timer}
+          done={timed?.total ?? 0}
+          target={timed?.target ?? 1}
+          onChange={keep}
+          onSave={saveTimer}
+          onDiscard={() => {
+            keep(null);
+            setShowTimer(false);
+          }}
+          onHide={() => setShowTimer(false)}
+        />
+      )}
       <p className={styles.date}>
         {new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'full' })}
       </p>
@@ -143,6 +191,8 @@ export function TodayScreen() {
           <GoalCard
             key={row.goal.id}
             row={row}
+            timing={timer?.goalId === row.goal.id}
+            onFocus={!timer || timer.goalId === row.goal.id ? () => focus(row.goal.id) : undefined}
             streak={streaks[row.goal.id]}
             onChange={(c) => change(row.goal.id, c)}
             onResolve={(id) => resolve(row.goal.id, id)}

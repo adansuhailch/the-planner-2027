@@ -126,3 +126,8 @@
 .section > textarea {
   width: 100%;
 }
+
+.card button.focus {
+  color: var(--color-on-hero);
+  background: var(--color-hero);
+}

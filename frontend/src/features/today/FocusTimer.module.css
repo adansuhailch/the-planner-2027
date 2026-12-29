@@ -1,0 +1,83 @@
+.dialog {
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.dialog::backdrop {
+  background: rgb(16 24 50 / 85%);
+}
+
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(15rem, 100%);
+  margin: var(--space-3) auto;
+}
+
+.face svg {
+  width: 100%;
+  rotate: -90deg;
+}
+
+.face strong {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.track,
+.ring {
+  fill: none;
+  stroke-width: 10;
+}
+
+.track {
+  stroke: var(--color-ink);
+  opacity: 0.15;
+}
+
+.ring {
+  stroke: var(--color-pop);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s linear;
+}
+
+.running {
+  animation: breathe 2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    scale: 1.06;
+  }
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.buttons button {
+  min-height: 3rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.buttons button.save {
+  color: var(--color-on-pop);
+  background: var(--color-pop);
+}

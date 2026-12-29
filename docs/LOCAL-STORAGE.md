@@ -70,3 +70,7 @@ A skippable full-screen reward appears after a streak grows or a badge unlocks, 
 ## App guide
 
 A skippable seven-step tour opens on the first visit and from More. Whether it was seen is kept in localStorage, per browser.
+
+## Focus timer
+
+Time goals have a timer on Today. One runs at a time, is kept in localStorage, and saves to the day it was started. It counts at most 12 hours and makes no sound or notification.

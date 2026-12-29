@@ -7,15 +7,18 @@ import styles from './TodayScreen.module.css';
 export type DayRow = Awaited<ReturnType<ReturnType<typeof createRepository>['loadDay']>>[number];
 
 const text = messages.today;
+const round = (value: number) => Math.round(value * 10) / 10;
 
 type Props = {
   row: DayRow;
   streak?: string;
+  onFocus?: () => void;
+  timing?: boolean;
   onResolve: (overrideId: string) => void;
   onChange: (change: LogChange) => void;
 };
 
-export function GoalCard({ row, streak, onChange, onResolve }: Props) {
+export function GoalCard({ row, streak, onChange, onResolve, onFocus, timing }: Props) {
   const { goal, category, state, period, target, unit, total, items } = row;
   // Durations are stored in seconds and shown in minutes.
   const scale = goal.trackingMode === 'duration' ? 60 : 1;
@@ -56,7 +59,12 @@ export function GoalCard({ row, streak, onChange, onResolve }: Props) {
       )}
       {counted && target !== null && (
         <>
-          <p>{text.progress(total / scale, target / scale, unit ?? '')}</p>
+          <p>{text.progress(round(total / scale), target / scale, unit ?? '')}</p>
+          {goal.trackingMode === 'duration' && onFocus && (
+            <button className={styles.focus} onClick={onFocus}>
+              {timing ? messages.timer.open : messages.timer.start}
+            </button>
+          )}
           <form className={styles.row} onSubmit={add}>
             <input name="amount" type="number" min="0" step="any" aria-label={text.amount} />
             <button type="submit">{text.add}</button>
