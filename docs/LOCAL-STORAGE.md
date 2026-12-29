@@ -66,3 +66,7 @@ Not built: several goal changes under one name, preferred time, linked tasks, ed
 ## Celebrations
 
 A skippable full-screen reward appears after a streak grows or a badge unlocks, built with Motion and original stamp art. With reduced motion on, it shows without movement. No sound.
+
+## App guide
+
+A skippable seven-step tour opens on the first visit and from More. Whether it was seen is kept in localStorage, per browser.

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router';
+import { Guide, isFirstVisit } from '../components/Guide';
 import { OfflineNotice } from '../components/OfflineNotice';
 import { PageShell } from '../components/PageShell';
 import { CalendarScreen } from '../features/calendar/CalendarScreen';
@@ -14,6 +16,7 @@ import styles from './App.module.css';
 
 /** The router itself is added in main.tsx, so tests can supply their own. */
 export function App() {
+  const [guide, setGuide] = useState(isFirstVisit);
   return (
     <div className={styles.layout}>
       <a className={styles.skip} href="#content">
@@ -28,6 +31,7 @@ export function App() {
         ))}
       </nav>
       <main id="content" className={styles.main} tabIndex={-1}>
+        {guide && <Guide onClose={() => setGuide(false)} />}
         <OfflineNotice />
         <Routes>
           {pages.map(({ path, title, description }) => (
@@ -46,6 +50,9 @@ export function App() {
                     <ProgressScreen />
                   ) : path === '/more' ? (
                     <>
+                      <button className={styles.help} onClick={() => setGuide(true)}>
+                        {messages.guide.open}
+                      </button>
                       <SpecialDays />
                       <RestDays />
                       <BackupPanel />

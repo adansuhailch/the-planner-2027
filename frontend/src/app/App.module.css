@@ -79,3 +79,17 @@
     padding-block: var(--space-4);
   }
 }
+
+.help {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: var(--space-4);
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-on-pop);
+  background: var(--color-pop);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}

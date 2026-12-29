@@ -84,6 +84,66 @@ export const messages = {
     loading: 'Loading your calendar.',
     error: 'Your calendar could not be loaded. Reload the page to try again.',
   },
+  guide: {
+    open: 'How to use this app',
+    skip: 'Skip',
+    back: 'Back',
+    next: 'Next',
+    finish: 'Start planning',
+    step: (n: number, all: number) => `${n} of ${all}`,
+    steps: [
+      {
+        title: 'Welcome to The Planner 2027',
+        points: [
+          'Set goals, stamp your days and watch your consistency grow.',
+          'It works offline. Your data stays in this browser, so keep backups.',
+        ],
+      },
+      {
+        title: '1. Create a goal on Goals',
+        points: [
+          'Track it as done or not, an amount, time or a checklist.',
+          'Repeat it daily, on chosen weekdays, or some days each week or month.',
+          'You can edit, pause, archive or delete it later.',
+        ],
+      },
+      {
+        title: '2. Stamp it on Today',
+        points: [
+          'Mark goals done, add amounts or tick a checklist. Skip and undo are there too.',
+          'Change the date to correct an earlier day.',
+          'Add tasks and a daily note below your goals.',
+        ],
+      },
+      {
+        title: 'Streaks and badges',
+        points: [
+          'Complete any one goal on a day to keep your consistency streak.',
+          'Badges you earn stay yours, even if a streak ends.',
+        ],
+      },
+      {
+        title: 'Calendar',
+        points: ['See your month at a glance. Tap a day, then open it to make changes.'],
+      },
+      {
+        title: 'Progress',
+        points: [
+          'Find streaks, badges and reports by day, week, month or year.',
+          'Completion rates count only days that have ended.',
+        ],
+      },
+      {
+        title: 'More',
+        points: [
+          'Rest days: plan them at least a day ahead and they will not count against you.',
+          'Special days: change a goal for exams or holidays.',
+          'Backup: download your data, or restore it on another device.',
+          'Reopen this guide here at any time.',
+        ],
+      },
+    ],
+  },
   party: {
     streak: (days: number) => (days === 1 ? 'Streak started!' : `${days}-day streak!`),
     streakNote: 'Today is stamped. Come back tomorrow to add another.',
