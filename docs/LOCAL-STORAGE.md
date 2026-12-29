@@ -52,3 +52,7 @@ A month view built from history, with each day's goals and a link to correct pas
 ## Analytics (Phase 5, first part)
 
 Day, week, month and year reports with the PRD FR-10 formulas: completion rate, counts, perfect days, trend, totals and per-goal results. Not built: best weekday, a single-goal report view, task completion and an achievement timeline. Deleted goals are left out.
+
+## Tasks and daily notes
+
+Schema version 3. Both are on the Today screen and included in backups. An unfinished task stays on today's list after its due date. Task time is stored as local clock time. Note text is left out of the audit trail. Not built: special-day links, reminders and task completion in analytics.

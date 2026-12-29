@@ -74,7 +74,19 @@ export type ActivityEvent = {
 
 export type Achievement = { id: string; unlockedAt: string };
 
+export type Task = Meta & {
+  title: string;
+  description: string;
+  dueDate: PlannerDate | null;
+  scheduledTime: string | null;
+  priority: 'low' | 'medium' | 'high';
+  completedOn: PlannerDate | null;
+};
+export type DailyNote = Meta & { content: string }; // id is the date
+
 export type PlannerDb = Dexie & {
+  tasks: EntityTable<Task, 'id'>;
+  notes: EntityTable<DailyNote, 'id'>;
   achievements: EntityTable<Achievement, 'id'>;
   categories: EntityTable<Category, 'id'>;
   goals: EntityTable<Goal, 'id'>;
@@ -106,5 +118,6 @@ export function createDb(name = 'the-planner'): PlannerDb {
     events: 'id, occurredAt',
   });
   db.version(2).stores({ achievements: 'id' }); // existing data is kept
+  db.version(3).stores({ tasks: 'id', notes: 'id' });
   return db;
 }

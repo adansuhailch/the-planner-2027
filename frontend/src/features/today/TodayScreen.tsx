@@ -7,6 +7,8 @@ import { loadProgress, unlockBadges } from '../../offline/progress';
 import { db, deviceSettings, repository } from '../../offline/planner';
 import type { LogChange } from '../../offline/repository';
 import { GoalCard, type DayRow } from './GoalCard';
+import { Note } from './Note';
+import { Tasks } from './Tasks';
 import styles from './TodayScreen.module.css';
 
 const text = messages.today;
@@ -124,6 +126,8 @@ export function TodayScreen() {
           />
         ))}
       </ul>
+      <Tasks date={date} today={today} />
+      <Note key={date} date={date} />
     </>
   );
 }

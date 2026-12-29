@@ -1,6 +1,31 @@
 /** All interface text lives here, so more languages can be added later. */
 export const messages = {
   appName: 'The Planner 2027',
+  tasks: {
+    heading: 'Tasks',
+    none: 'No tasks for this day.',
+    upcoming: 'Coming up',
+    add: 'Add task',
+    title: 'Task',
+    description: 'Details (optional)',
+    due: 'Due date (optional)',
+    time: 'Time (optional)',
+    priority: 'Priority',
+    priorities: { low: 'Low', medium: 'Medium', high: 'High' },
+    edit: 'Edit',
+    remove: 'Delete',
+    confirm: 'Delete this task?',
+    save: 'Save task',
+    cancel: 'Cancel',
+    error: 'That could not be saved. Check the title and try again.',
+  },
+  note: {
+    heading: 'Daily note',
+    label: 'Private note for this day',
+    save: 'Save note',
+    saved: 'Note saved.',
+    error: 'The note could not be saved. Copy your text before leaving.',
+  },
   report: {
     heading: 'Analytics',
     ranges: { day: 'Day', week: 'Week', month: 'Month', year: 'Year' },

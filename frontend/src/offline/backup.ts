@@ -17,6 +17,8 @@ const tables = {
   timeSettings: 'effectiveFrom:s timeZone:s',
   events: 'entityId:s action:s occurredAt:s',
   achievements: 'unlockedAt:s',
+  tasks: 'title:s priority:s version:n',
+  notes: 'content:s version:n',
 } as const;
 
 type TableName = keyof typeof tables;
@@ -44,8 +46,8 @@ export function readBackup(text: string): Backup {
   if (file?.format !== FORMAT || file.version !== VERSION) throw new Error('Not a backup file');
   const types = { s: 'string', n: 'number', o: 'object' } as const;
   for (const name of names) {
-    // Older backups have no badges. They are worked out again from history.
-    if (name === 'achievements' && file.data) file.data[name] ??= [];
+    // Older backups do not have the newer tables.
+    if (['achievements', 'tasks', 'notes'].includes(name) && file.data) file.data[name] ??= [];
     const rows = file.data?.[name];
     if (!Array.isArray(rows)) throw new Error(`Missing table ${name}`);
     for (const row of rows) {
